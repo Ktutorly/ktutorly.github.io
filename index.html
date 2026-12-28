@@ -337,6 +337,16 @@ button { -webkit-appearance: none; }
 .foot-contact .btn { width: 100%; }
 .foot-note { margin: 10px 2px 0; font-size: 12px; line-height: 1.58; color: var(--quiet); }
 .foot-copy { margin: 22px 0 0; font-size: 12px; color: var(--quiet); }
+.foot-apply { margin: 8px 0 -10px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 13px; color: var(--quiet); }
+.foot-apply-q { line-height: 1.5; }
+.foot-apply-link {
+  display: inline-flex; align-items: center; gap: 2px;
+  min-height: 44px; padding: 0 4px; margin: 0 -4px;
+  color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+  text-decoration: none; border-radius: 8px;
+}
+.foot-apply-link .glyph { width: 15px; height: 15px; stroke-width: 2; }
+.foot-apply-link:active { opacity: .6; }
 
 /* ── Bottom dock ───────────────────────── */
 .dock {
@@ -727,6 +737,10 @@ button { -webkit-appearance: none; }
       <h2 class="foot-h">문의하기</h2>
       <a class="btn btn-primary" href="https://open.kakao.com/o/svbaOmYh" target="_blank" rel="noopener noreferrer">카카오톡으로 문의하기</a>
       <p class="foot-note">버튼을 누르면 Ktutorly 문의방(카카오톡 오픈채팅)으로 이동해요. 신청 내용은 위 신청 폼에서 복사해 문의방에 붙여넣어 보내실 수 있습니다.</p>
+    </div>
+    <div class="foot-apply">
+      <span class="foot-apply-q">선생님으로 지원하고 싶으신가요?</span>
+      <a class="foot-apply-link" href="https://docs.google.com/forms/d/e/1FAIpQLSe28JwzZC9evX98pidZfO3CAjc8ufvhQFAu1jtDIkv24qYGXw/viewform" target="_blank" rel="noopener noreferrer">튜터 지원하기<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a>
     </div>
     <p class="foot-copy">© 2026 Ktutorly</p>
   </div>
