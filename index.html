@@ -1,0 +1,2657 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF9F6">
+<meta name="theme-color" content="#0E1421" media="(prefers-color-scheme: dark)">
+<title>Ktutorly</title>
+<style>
+/*
+  Ktutorly — what this page could be:
+  1. An international-school admissions viewbook: ivory coated stock, deep navy ink, one cobalt accent and numbered entries.
+  2. An airport departures board: black glass, amber monospace rows, times ticking over.
+  3. A tutor's paper ledger: manila stock, pencil rulings, rubber-stamped approvals.
+  It is (1): parents overseas read a tutoring service the way they read a school brochure.
+  Ground: warm ivory #FAF9F6 with white sheets on it; ink deep navy #162033; a single cobalt accent #1D4ED8; hairline rules #E7E3DA.
+  Everything sits on one 430px column with 20px gutters and numbered sections, like a printed viewbook folded to phone width.
+*/
+
+:root {
+  --ground: #FAF9F6;
+  --card: #FFFFFF;
+  --fill: #F3F0EA;
+  --field: #FFFFFF;
+  --field-line: #CFC9BC;
+  --text: #162033;
+  --quiet: #555F73;
+  --faint: #6B7280;
+  --line: #E7E3DA;
+  --line-strong: #D5D0C4;
+  --accent: #1D4ED8;
+  --accent-soft: #E9EEFB;
+  --key: #162033;
+  --on-key: #FFFFFF;
+  --danger: #B42318;
+  --tag-text: #4A5568;
+  --dock: rgba(250, 249, 246, .9);
+  --sheet-foot: #FFFFFF;
+  --r: 22px;
+  --r-s: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0E1421;
+    --card: #161F30;
+    --fill: #1E2A40;
+    --field: #0F1A2B;
+    --field-line: #3A4866;
+    --text: #F1F4F9;
+    --quiet: #A9B3C6;
+    --faint: #8A94A8;
+    --line: #232E45;
+    --line-strong: #36435E;
+    --accent: #8DB0FF;
+    --accent-soft: #1C2C4E;
+    --key: #F1F4F9;
+    --on-key: #101828;
+    --danger: #F97066;
+    --tag-text: #C5CEDF;
+    --dock: rgba(14, 20, 33, .9);
+    --sheet-foot: #161F30;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom));
+}
+[hidden] { display: none !important; }
+button { -webkit-appearance: none; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent-soft); }
+
+.wrap { width: 100%; max-width: 430px; margin: 0 auto; padding: 0 20px; min-width: 0; }
+.glyph { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── Top bar ───────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  padding-top: env(safe-area-inset-top);
+  background: var(--dock);
+  -webkit-backdrop-filter: saturate(1.3) blur(14px);
+  backdrop-filter: saturate(1.3) blur(14px);
+  transition: box-shadow .2s ease;
+}
+.topbar.scrolled { box-shadow: 0 1px 0 var(--line); }
+.topbar-inner { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--text); text-decoration: none;
+  font-size: 21px; font-weight: 800; letter-spacing: -0.035em;
+}
+.brand-dot { color: var(--accent); }
+.top-apply {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 13.5px; font-weight: 700; text-decoration: none;
+  transition: transform .12s ease-out;
+}
+.top-apply:active { transform: scale(.96); }
+
+/* ── Hero ──────────────────────────────── */
+.hero { padding-top: 22px; }
+.hero h1 {
+  margin: 0;
+  font-size: 32px; line-height: 1.24; font-weight: 800; letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.hero .hl {
+  color: var(--accent);
+  background: linear-gradient(180deg, transparent 64%, var(--accent-soft) 64%);
+  padding: 0 2px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.hero-sub { margin: 14px 0 0; font-size: 15.5px; line-height: 1.62; color: var(--quiet); letter-spacing: -0.015em; }
+.cta-row { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 52px; padding: 0 20px; margin: 0; border: 0;
+  border-radius: 16px;
+  font: inherit; font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+  text-decoration: none; cursor: pointer;
+  transition: transform .12s ease-out, opacity .12s ease-out;
+  -webkit-user-select: none; user-select: none;
+}
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--key); color: var(--on-key); }
+.btn-outline { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn .glyph { width: 18px; height: 18px; }
+
+.trust {
+  list-style: none; margin: 22px 0 0; padding: 4px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+}
+.trust li { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; letter-spacing: -0.015em; }
+.trust li + li { border-top: 1px solid var(--line); }
+.trust .glyph { color: var(--accent); width: 19px; height: 19px; }
+
+/* ── Sections ──────────────────────────── */
+.sec { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 70px; }
+.sec-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.3; }
+.sec-lead { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+
+/* ── Process ───────────────────────────── */
+.steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 20px; }
+.step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+.step-num { font-size: 14px; font-weight: 800; color: var(--accent); letter-spacing: .02em; padding-top: 1px; }
+.step h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.45; }
+.step p { margin: 5px 0 0; font-size: 13.5px; line-height: 1.62; color: var(--quiet); }
+.pill {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; margin-left: 4px;
+  border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+  font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* ── Teacher filters ───────────────────── */
+.chips {
+  display: flex; gap: 8px; min-width: 0;
+  margin: 16px -20px 0; padding: 2px 20px 4px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  white-space: nowrap; cursor: pointer;
+  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+}
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); box-shadow: none; font-weight: 700; }
+
+/* ── Teacher cards ─────────────────────── */
+.teacher-list { display: grid; gap: 12px; margin-top: 12px; }
+.teacher {
+  display: block; width: 100%; text-align: left;
+  margin: 0; padding: 18px 18px 16px;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--r);
+  font: inherit; letter-spacing: inherit; cursor: pointer;
+  transition: transform .12s ease-out, border-color .15s ease-out;
+}
+.teacher:active { transform: scale(.985); border-color: var(--line-strong); }
+.t-top { display: flex; align-items: baseline; gap: 7px; }
+.t-num { flex: none; font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: .02em; }
+.t-name { font-size: 18.5px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.3; }
+.t-role { margin-left: 3px; font-size: 12.5px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; }
+.t-chev { margin-left: auto; align-self: center; width: 18px; height: 18px; color: var(--quiet); }
+.t-place { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12.5px; color: var(--quiet); }
+.t-place .glyph { width: 14px; height: 14px; }
+.t-subject { display: block; margin-top: 10px; font-size: 15px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.45; }
+.t-intro { display: block; margin-top: 5px; font-size: 13.5px; line-height: 1.62; color: var(--quiet); }
+.t-meta { display: grid; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.t-meta-row { display: grid; grid-template-columns: 58px 1fr; gap: 8px; font-size: 12.5px; line-height: 1.5; }
+.t-meta-row .k { color: var(--quiet); }
+.t-meta-row .v { color: var(--text); font-weight: 500; }
+.t-meta-row .v.pending { color: var(--quiet); font-weight: 400; }
+.t-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tag {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  border-radius: 8px; background: var(--fill); color: var(--tag-text);
+  font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em;
+}
+
+/* ── Cards & forms ─────────────────────── */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 18px; margin-top: 16px;
+  transition: box-shadow .3s ease;
+  scroll-margin-top: 76px;
+}
+.card.flash { box-shadow: 0 0 0 4px var(--accent-soft); }
+
+.chosen {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; background: var(--fill); border-radius: var(--r-s);
+}
+.chosen-info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.chosen-info .label { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.chosen-info strong { font-size: 15px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.4; }
+.chosen-sub { font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+
+.mini-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 14px; margin: 0; border: 0; border-radius: 12px;
+  background: var(--card); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.015em;
+  white-space: nowrap; cursor: pointer;
+  transition: transform .12s ease-out;
+}
+.mini-btn:active { transform: scale(.96); }
+.mini-btn.danger { color: var(--danger); }
+
+.field { margin-top: 16px; }
+.field > label, .field-label { display: block; font-size: 13px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 7px; }
+.opt { margin-left: 5px; font-size: 11.5px; font-weight: 500; color: var(--quiet); }
+.input, .select, .textarea {
+  display: block; width: 100%; margin: 0;
+  font: inherit; font-size: 16px; letter-spacing: -0.015em; color: var(--text);
+  background: var(--field); border: 1px solid var(--field-line); border-radius: 13px;
+  padding: 0 14px; height: 50px;
+  -webkit-appearance: none; appearance: none;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.textarea { height: auto; min-height: 104px; padding: 12px 14px; line-height: 1.55; resize: vertical; }
+.input::placeholder, .textarea::placeholder { color: var(--faint); opacity: 1; }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] {
+  border-color: var(--danger); box-shadow: 0 0 0 3px rgba(180, 35, 24, .14);
+}
+.select-wrap { position: relative; }
+.select-wrap .glyph { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--quiet); pointer-events: none; width: 18px; height: 18px; }
+.select { padding-right: 40px; }
+.err { margin: 6px 2px 0; font-size: 12.5px; font-weight: 600; color: var(--danger); line-height: 1.45; }
+
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 4px; background: var(--fill); border-radius: 14px; }
+.seg button {
+  min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--quiet);
+  font: inherit; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer;
+  transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+}
+.seg button:active { transform: scale(.97); }
+.seg button[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+.form-submit { width: 100%; margin-top: 22px; min-height: 54px; font-size: 16.5px; }
+.form-hint { margin: 10px 2px 0; font-size: 12px; color: var(--quiet); text-align: center; line-height: 1.5; }
+
+/* ── Done panel ────────────────────────── */
+.done { padding: 22px 18px 18px; }
+.done:focus { outline: none; }
+.done-ic { width: 36px; height: 36px; color: var(--accent); stroke-width: 1.6; }
+.done h3 { margin: 10px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.36; }
+.done p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.62; color: var(--quiet); }
+.done-text {
+  margin: 14px 0 0; padding: 14px; max-height: 280px; overflow: auto;
+  background: var(--fill); border-radius: 14px;
+  font-family: inherit; font-size: 13px; line-height: 1.65; color: var(--text);
+  white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+}
+.done-actions { display: grid; gap: 8px; margin-top: 14px; }
+.copy-status { margin: 8px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+
+/* ── History ───────────────────────────── */
+.h-list { display: grid; gap: 10px; margin-top: 14px; }
+.h-empty { margin: 0; padding: 20px 16px; text-align: center; font-size: 13.5px; color: var(--quiet); background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.h-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px 12px; }
+.h-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.h-top strong { font-size: 15px; font-weight: 800; letter-spacing: -0.025em; }
+.h-top time { flex: none; font-size: 12px; color: var(--quiet); }
+.h-line { margin: 4px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+.h-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.h-ask { margin-right: auto; font-size: 13px; color: var(--quiet); }
+
+/* ── FAQ ───────────────────────────────── */
+.faq { margin-top: 16px; padding: 0 18px; }
+.faq details + details { border-top: 1px solid var(--line); }
+.faq summary {
+  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 58px; padding: 14px 0;
+  font-size: 15px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.45;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .glyph { flex: none; width: 20px; height: 20px; color: var(--quiet); transition: transform .18s ease; }
+.faq details[open] summary .glyph { transform: rotate(180deg); }
+.faq .a { margin: -4px 0 0; padding: 0 0 16px; font-size: 14px; line-height: 1.65; color: var(--quiet); }
+
+/* ── Footer ────────────────────────────── */
+.foot { margin-top: 42px; padding: 28px 0 26px; border-top: 1px solid var(--line); scroll-margin-top: 70px; }
+.foot-brand { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.035em; }
+.foot-text { margin: 6px 0 0; font-size: 13.5px; color: var(--quiet); line-height: 1.62; }
+.foot-contact { margin-top: 20px; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+.foot-h { margin: 0 0 12px; font-size: 16px; font-weight: 800; letter-spacing: -0.025em; }
+.foot-contact .btn { width: 100%; }
+.foot-note { margin: 10px 2px 0; font-size: 12px; line-height: 1.58; color: var(--quiet); }
+.foot-copy { margin: 22px 0 0; font-size: 12px; color: var(--quiet); }
+
+/* ── Bottom dock ───────────────────────── */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+  background: var(--dock);
+  -webkit-backdrop-filter: saturate(1.3) blur(14px);
+  backdrop-filter: saturate(1.3) blur(14px);
+  box-shadow: 0 -1px 0 var(--line);
+}
+.dock-inner { max-width: 390px; margin: 0 auto; display: flex; gap: 8px; }
+.dock-cta {
+  flex: 1; min-height: 50px; border-radius: 15px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--key); color: var(--on-key); text-decoration: none;
+  font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em;
+  transition: transform .12s ease-out;
+}
+.dock-cta:active { transform: scale(.98); }
+.dock-alt {
+  flex: none; min-height: 50px; padding: 0 16px; border-radius: 15px;
+  display: flex; align-items: center;
+  background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong);
+  text-decoration: none; font-size: 14px; font-weight: 700; letter-spacing: -0.02em;
+  transition: transform .12s ease-out;
+}
+.dock-alt:active { transform: scale(.97); }
+
+/* ── Detail sheet ──────────────────────── */
+.sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.scrim { position: absolute; inset: 0; background: rgba(8, 12, 22, .5); opacity: 0; transition: opacity .2s ease; }
+.sheet {
+  position: relative; width: 100%; max-width: 430px;
+  max-height: 90vh; max-height: 90dvh;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); border-radius: 26px 26px 0 0;
+  box-shadow: 0 8px 28px rgb(0 0 0 / .22);
+  transform: translateY(26px); opacity: 0;
+  transition: transform .22s ease-out, opacity .2s ease-out;
+}
+.sheet-wrap.open .scrim { opacity: 1; }
+.sheet-wrap.open .sheet { transform: translateY(0); opacity: 1; }
+.sheet-head { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 22px 20px 14px; }
+.sheet-head-text { flex: 1; min-width: 0; }
+.sheet-title-row { display: flex; align-items: baseline; gap: 8px; }
+.s-num { flex: none; font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: .02em; }
+.sheet-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.3; }
+.sheet-place { margin: 5px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+.icon-btn {
+  flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: var(--fill); color: var(--text); cursor: pointer;
+  transition: transform .12s ease-out;
+}
+.icon-btn:active { transform: scale(.94); }
+.icon-btn .glyph { width: 20px; height: 20px; }
+.sheet-body { flex: 1 1 auto; min-height: 0; padding: 4px 20px 22px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.s-intro { margin: 0; font-size: 15px; line-height: 1.68; letter-spacing: -0.015em; }
+.s-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.s-list { margin: 18px 0 0; display: grid; gap: 12px; }
+.s-list div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
+.s-list dt { font-size: 12.5px; color: var(--quiet); padding-top: 2px; }
+.s-list dd { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 500; letter-spacing: -0.015em; }
+.s-list dd.pending { color: var(--quiet); font-weight: 400; }
+.s-note {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 20px 0 0; padding: 12px 14px;
+  background: var(--fill); border-radius: 14px;
+  font-size: 12.5px; line-height: 1.55; color: var(--quiet);
+}
+.s-note .glyph { width: 16px; height: 16px; margin-top: 1px; color: var(--accent); }
+.sheet-foot {
+  flex: none;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--sheet-foot); border-top: 1px solid var(--line);
+}
+.sheet-foot .btn { width: 100%; }
+
+/* ── Search & discovery controls ───────── */
+.search-wrap { margin-top: 14px; }
+.search-box {
+  display: flex; align-items: center; gap: 8px; min-height: 50px;
+  padding: 0 6px 0 14px; background: var(--field);
+  border: 1px solid var(--field-line); border-radius: 15px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search-box > .glyph { width: 19px; height: 19px; color: var(--quiet); }
+.search-input {
+  flex: 1; min-width: 0; height: 48px; padding: 0; margin: 0; border: 0; outline: none;
+  background: transparent; color: var(--text); font: inherit; font-size: 16px;
+  letter-spacing: -0.015em; -webkit-appearance: none; appearance: none;
+}
+.search-input::placeholder { color: var(--faint); opacity: 1; }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-clear {
+  flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: transparent; color: var(--quiet);
+  cursor: pointer; transition: transform .12s ease-out;
+}
+.search-clear:active { transform: scale(.94); }
+.search-clear .glyph { width: 18px; height: 18px; }
+
+/* ── Compact teacher cards ─────────────── */
+.teacher { padding: 15px 16px 14px; }
+.t-num { min-width: 37px; }
+.t-name { font-size: 17.5px; }
+.t-subject {
+  margin-top: 8px; font-size: 14.5px; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.t-edu-line, .t-career-line, .t-time-line {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0;
+  margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--quiet);
+}
+.t-edu-line .k, .t-career-line .k, .t-time-line .k { flex: none; font-weight: 600; }
+.t-edu-line .v, .t-career-line .v, .t-time-line .v {
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--text); font-weight: 500;
+}
+.t-career-line { align-items: flex-start; }
+.t-career-line .v {
+  flex: 1 1 0%; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere;
+}
+.t-tags { margin-top: 9px; }
+.load-more { width: 100%; margin-top: 12px; }
+.empty-state {
+  margin: 12px 0 0; padding: 22px 16px; text-align: center;
+  font-size: 13.5px; line-height: 1.6; color: var(--quiet);
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+}
+.s-intro { white-space: pre-line; }
+.s-list dd { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="glyph-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.8-5"/></symbol>
+    <symbol id="glyph-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20v-1.4A3.6 3.6 0 0 1 7.1 15h3.8a3.6 3.6 0 0 1 3.6 3.6V20"/><path d="M16 8.2a3 3 0 0 1 0 5.6"/><path d="M17.2 15.1a3.4 3.4 0 0 1 3.3 3.4V20"/></symbol>
+    <symbol id="glyph-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="glyph-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="glyph-map-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar" id="siteHeader">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="Ktutorly 맨 위로">Ktutorly<span class="brand-dot" aria-hidden="true">.</span></a>
+    <a class="top-apply" href="#apply">신청하기</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="wrap hero" aria-labelledby="heroTitle">
+    <h1 id="heroTitle">전 세계 어디서든 검증된 한국 선생님과 <span class="hl">1:1 매칭</span></h1>
+    <p class="hero-sub">시차·커리큘럼·언어 장벽 없이, 해외 학생과 학부모를 위한 프리미엄 큐레이션 과외 매칭</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#apply">맞춤 선생님 추천받기<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a>
+      <a class="btn btn-outline" href="#teachers">선생님 둘러보기</a>
+    </div>
+    <ul class="trust" role="list" aria-label="Ktutorly 안내">
+      <li><svg class="glyph" aria-hidden="true"><use href="#glyph-users"></use></svg><span>검증된 튜터 59명</span></li>
+      <li><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg><span>학부모 상담 무료</span></li>
+      <li><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg><span>연락처 비공개 안전 매칭</span></li>
+      <li><svg class="glyph" aria-hidden="true"><use href="#glyph-clock"></use></svg><span>24시간 내 맞춤 추천</span></li>
+    </ul>
+  </section>
+
+  <!-- Process -->
+  <section class="sec wrap" id="process" aria-labelledby="processTitle">
+    <h2 class="sec-title" id="processTitle">매칭 절차</h2>
+    <p class="sec-lead">신청부터 첫 수업까지, Ktutorly가 직접 챙깁니다.</p>
+    <ol class="steps" role="list">
+      <li class="step">
+        <span class="step-num" aria-hidden="true">01</span>
+        <div>
+          <h3>희망 과목·시차·예산 간단 신청 <span class="pill">1분</span></h3>
+          <p>폼에 몇 가지만 적어 주시면 돼요. 거주 국가와 희망 시간대, 예산을 함께 남겨 주세요.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">02</span>
+        <div>
+          <h3>조건에 맞는 선생님 직접 선별·연락 <span class="pill">24시간 내</span></h3>
+          <p>Ktutorly가 내용을 확인하고 맞는 선생님께 직접 연락합니다. 한국시간 평일 10~18시 기준이에요.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">03</span>
+        <div>
+          <h3>안전 매칭 &amp; 첫 수업 진행</h3>
+          <p>매칭이 확정되면 첫 수업을 진행합니다. 학부모·선생님 연락처는 매칭 확정 전까지 비공개로 운영돼요.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">04</span>
+        <div>
+          <h3>만족하면 정규 수업 연결</h3>
+          <p>첫 수업이 만족스러우면 정규 수업으로 이어집니다. 첫 1회 수업이 불만족스러운 경우 무료 재매칭을 안내할 예정입니다.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Teachers -->
+  <section class="sec wrap" id="teachers" aria-labelledby="teachersTitle">
+    <h2 class="sec-title" id="teachersTitle">선생님 소개</h2>
+    <p class="sec-lead" id="teacherCount" aria-live="polite">등록된 선생님 59명 · 카드를 누르면 상세 소개와 가능 시간을 볼 수 있어요.</p>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input class="search-input" id="teacherSearch" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="과목·학교·도시·키워드 검색 (예: 수학, IB, UCL, 런던)" aria-label="선생님 실시간 검색" aria-controls="teacherList">
+        <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기" hidden>
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="chips" role="group" aria-label="과목·지역 필터">
+      <button type="button" class="chip" data-filter="전체" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-filter="한국 교육과정" aria-pressed="false">한국 교육과정</button>
+      <button type="button" class="chip" data-filter="IB·AP·SAT·GCSE·A-Level" aria-pressed="false">IB·AP·SAT·GCSE·A-Level</button>
+      <button type="button" class="chip" data-filter="어학·회화·입시" aria-pressed="false">어학·회화·입시</button>
+      <button type="button" class="chip" data-filter="미술·음악·무용" aria-pressed="false">미술·음악·무용</button>
+      <button type="button" class="chip" data-filter="영국/유럽" aria-pressed="false">영국/유럽</button>
+      <button type="button" class="chip" data-filter="비대면 가능" aria-pressed="false">비대면 가능</button>
+    </div>
+
+    <div class="teacher-list" id="teacherList"></div>
+    <p class="empty-state" id="teacherEmpty" hidden>조건에 맞는 선생님을 찾지 못했어요.<br>검색어나 필터를 바꿔 보세요.</p>
+    <button type="button" class="btn btn-outline load-more" id="loadMoreBtn" hidden>선생님 더 보기</button>
+  </section>
+
+  <!-- Application -->
+  <section class="sec wrap" id="apply" aria-labelledby="applyTitle">
+    <h2 class="sec-title" id="applyTitle">맞춤 과외 신청</h2>
+    <p class="sec-lead">1분이면 충분해요. 조건을 남겨 주시면 맞는 선생님을 골라 연락드립니다.</p>
+
+    <form class="card form" id="applyCard" novalidate>
+      <div class="chosen">
+        <div class="chosen-info">
+          <span class="label">선택한 선생님</span>
+          <strong id="chosenName">추천받기 · 자동 매칭</strong>
+          <span class="chosen-sub" id="chosenSub">조건에 맞는 선생님을 Ktutorly가 골라 드려요.</span>
+        </div>
+        <button type="button" class="mini-btn" id="chosenReset" hidden>추천으로 변경</button>
+      </div>
+
+      <div class="field">
+        <label for="fCountry">학생 거주 국가 · 시차</label>
+        <input class="input" id="fCountry" name="country" type="text" autocomplete="off" placeholder="예: 영국 런던 (한국보다 8시간 느림)" aria-describedby="eCountry">
+        <p class="err" id="eCountry" hidden>거주 국가와 시차를 적어 주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="fGrade">학년</label>
+        <input class="input" id="fGrade" name="grade" type="text" autocomplete="off" placeholder="예: 중2 · Year 10 · Grade 11" aria-describedby="eGrade">
+        <p class="err" id="eGrade" hidden>학년을 적어 주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="fSubject">희망 과목</label>
+        <input class="input" id="fSubject" name="subject" type="text" autocomplete="off" placeholder="예: IB Math AA HL, 초등 영어 회화" aria-describedby="eSubject">
+        <p class="err" id="eSubject" hidden>희망 과목을 적어 주세요.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="modeLabel">수업 방식</span>
+        <div class="seg" id="modeSeg" role="group" aria-labelledby="modeLabel">
+          <button type="button" data-value="비대면" aria-pressed="true">비대면</button>
+          <button type="button" data-value="대면" aria-pressed="false">대면</button>
+          <button type="button" data-value="무관" aria-pressed="false">무관</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fTime">희망 시간대 <span class="opt">선택</span></label>
+        <input class="input" id="fTime" name="time" type="text" autocomplete="off" placeholder="예: 현지 평일 오후 5시 이후, 주말 오전">
+      </div>
+
+      <div class="field">
+        <label for="fBudget">희망 월 예산</label>
+        <div class="select-wrap">
+          <select class="select" id="fBudget" name="budget">
+            <option value="미정" selected>미정 (상담 때 정해요)</option>
+            <option value="월 10만 원 미만">월 10만 원 미만</option>
+            <option value="월 10~20만 원">월 10~20만 원</option>
+            <option value="월 20~30만 원">월 20~30만 원</option>
+            <option value="월 30~50만 원">월 30~50만 원</option>
+            <option value="월 50만 원 이상">월 50만 원 이상</option>
+          </select>
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fName">학부모/학생 성함</label>
+        <input class="input" id="fName" name="name" type="text" autocomplete="name" placeholder="예: 김지민 (학부모)" aria-describedby="eName">
+        <p class="err" id="eName" hidden>학부모 또는 학생 성함을 적어 주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="fContact">연락받을 카톡 아이디 또는 이메일</label>
+        <input class="input" id="fContact" name="contact" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 카톡 아이디 / 이메일 주소" aria-describedby="eContact">
+        <p class="err" id="eContact" hidden>연락받을 카톡 아이디 또는 이메일을 적어 주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="fMemo">추가 요청사항 <span class="opt">선택</span></label>
+        <textarea class="textarea" id="fMemo" name="memo" rows="4" placeholder="예: IB HL 준비, 첫 수업은 진단 위주로 부탁드려요"></textarea>
+      </div>
+
+      <button class="btn btn-primary form-submit" type="submit">매칭 신청하기</button>
+      <p class="form-hint">신청 내용은 이 기기에 저장되고, 복사해서 카카오톡으로 보내실 수 있어요.</p>
+    </form>
+
+    <div class="card done" id="donePanel" tabindex="-1" hidden aria-live="polite">
+      <svg class="glyph done-ic" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>
+      <h3>신청 내용이 이 기기에 저장되었어요</h3>
+      <p>아직 Ktutorly로 자동 전송되지는 않아요. 아래 '신청 내용 복사'를 누른 뒤 '카카오톡 문의방 열기'로 이동해 붙여넣어 보내 주시면, 확인 후 24시간 내에 맞춤 선생님을 추천드려요. (한국시간 평일 10~18시 기준)</p>
+      <pre class="done-text" id="doneText"></pre>
+      <div class="done-actions">
+        <button type="button" class="btn btn-primary" id="copyDone">신청 내용 복사</button>
+        <a class="btn btn-outline" href="https://open.kakao.com/o/svbaOmYh" target="_blank" rel="noopener noreferrer">카카오톡 문의방 열기</a>
+        <button type="button" class="btn btn-outline" id="newApply">새 신청 작성</button>
+      </div>
+      <p class="copy-status" id="copyStatus" aria-live="polite">아래 신청 내용을 길게 눌러 선택해 복사할 수도 있어요.</p>
+    </div>
+  </section>
+
+  <!-- History -->
+  <section class="sec wrap" id="history" aria-labelledby="historyTitle">
+    <h2 class="sec-title" id="historyTitle">신청 내역</h2>
+    <p class="sec-lead">이 기기에 저장된 신청이에요. 카카오톡으로 보낼 때 여기서 다시 복사할 수 있어요.</p>
+    <div class="h-list" id="historyList"></div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec wrap" id="faq" aria-labelledby="faqTitle">
+    <h2 class="sec-title" id="faqTitle">자주 묻는 질문</h2>
+    <div class="faq card">
+      <details>
+        <summary><span>학부모 이용 수수료가 있나요?</span><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+        <p class="a">별도의 상담·추천 수수료는 없으며, 안내드린 수업료 기준으로 진행됩니다.</p>
+      </details>
+      <details>
+        <summary><span>선생님 연락처는 왜 안 보이나요?</span><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+        <p class="a">검증과 안전한 매칭을 위해 비공개로 운영되며, 신청 후 조건 확인이 끝나면 연결해 드립니다.</p>
+      </details>
+      <details>
+        <summary><span>시차가 맞는지 모르겠어요</span><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+        <p class="a">신청 시 거주 국가와 희망 현지 시간을 적어 주시면 가능한 선생님을 먼저 맞춰 드립니다.</p>
+      </details>
+      <details>
+        <summary><span>해외에서도 결제할 수 있나요?</span><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+        <p class="a">한국 계좌 이체 등 편하신 결제 방법을 개별 상담 시 안내드립니다.</p>
+      </details>
+      <details>
+        <summary><span>가격대는 어느 정도인가요?</span><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+        <p class="a">과목·학년·수업 횟수에 따라 달라지며, 신청 시 희망 예산을 적어 주시면 맞는 선생님을 우선 추천해 드립니다.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <p class="foot-brand">Ktutorly<span class="brand-dot" aria-hidden="true">.</span></p>
+    <p class="foot-text">해외 학생과 학부모를 위한 한국 선생님 과외 매칭 서비스. 전 세계 어디서든 검증된 선생님과 1:1로 연결해 드립니다.</p>
+    <div class="foot-contact">
+      <h2 class="foot-h">문의하기</h2>
+      <a class="btn btn-primary" href="https://open.kakao.com/o/svbaOmYh" target="_blank" rel="noopener noreferrer">카카오톡으로 문의하기</a>
+      <p class="foot-note">버튼을 누르면 Ktutorly 문의방(카카오톡 오픈채팅)으로 이동해요. 신청 내용은 위 신청 폼에서 복사해 문의방에 붙여넣어 보내실 수 있습니다.</p>
+    </div>
+    <p class="foot-copy">© 2026 Ktutorly</p>
+  </div>
+</footer>
+
+<nav class="dock" aria-label="바로가기">
+  <div class="dock-inner">
+    <a class="dock-cta" href="#apply">맞춤 선생님 추천받기</a>
+    <a class="dock-alt" href="https://open.kakao.com/o/svbaOmYh" target="_blank" rel="noopener noreferrer">카톡 문의</a>
+  </div>
+</nav>
+
+<!-- Teacher detail sheet -->
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetIntro">
+    <div class="sheet-head">
+      <div class="sheet-head-text">
+        <div class="sheet-title-row">
+          <span class="s-num" id="sheetNum">T-01</span>
+          <h2 class="sheet-title" id="sheetTitle">강O림</h2>
+        </div>
+        <p class="sheet-place" id="sheetPlace"></p>
+      </div>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="상세 닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheetBody">
+      <p class="s-intro" id="sheetIntro"></p>
+      <div class="s-tags" id="sheetTags"></div>
+      <dl class="s-list">
+        <div><dt>과목</dt><dd id="sheetSubject"></dd></div>
+        <div><dt>학력</dt><dd id="sheetEdu"></dd></div>
+        <div><dt>경력</dt><dd id="sheetCareer"></dd></div>
+        <div><dt>수업 스타일</dt><dd id="sheetStyle"></dd></div>
+        <div><dt>불가능 시간</dt><dd id="sheetTime"></dd></div>
+        <div id="sheetAreaRow"><dt>대면 지역</dt><dd id="sheetArea"></dd></div>
+      </dl>
+      <p class="s-note">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>
+        <span>연락처는 비공개로 운영돼요. Ktutorly를 통해 안전하게 연결됩니다.</span>
+      </p>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-primary" id="sheetApply">이 선생님으로 매칭 신청</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TEACHERS = [
+  {
+    "id": "T-01",
+    "name": "강O림",
+    "location": "한국 거주",
+    "subjects": "초·중·고등 수학 (한국 교육과정)",
+    "mode": "비대면 · 대면(한국)",
+    "inperson_area": "한국",
+    "edu": "한국외대 수학과",
+    "career": "대치·평촌·이매 외 11년 경력",
+    "intro": "11년 동안 수많은 학생들을 가르치며 쌓은 노하우로 수업을 진행하고 있습니다.",
+    "style": "",
+    "unavailable": "조율 가능",
+    "tags": [
+      "한국 교육과정",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-02",
+    "name": "송O을",
+    "location": "영국",
+    "subjects": "초등-중등 영어 내신, 독해, 문법, 초중고 또는 성인회화, 비즈니스회화 수업 가능",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "러프버러 대학교 스포츠매니지먼트",
+    "career": "약 2년간 대구소재 대면 영어 강사 (초등 중심, 내신, 독해, 문법 등)",
+    "intro": "영국 유학생이 가르치는 센스있는 학습코칭",
+    "style": "영국 현지에서 사용되는 생생한 예시와 표현을 활용해 교과 내용과 연결된 전문적인 설명을 제공합니다. 실용성과 학습 효과를 모두 잡는 수업, 지루하지 않게, 그러나 정확하고 깊이 있게 배우는 영어를 지향합니다.",
+    "unavailable": "현지(영국)시간 기준 12am-8am 제외 모두 가능",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-03",
+    "name": "임O지",
+    "location": "영국 / 런던",
+    "subjects": "한국 초등·중등 수학, 사회, 한국어 회화 및 문화",
+    "mode": "대면, 비대면",
+    "inperson_area": "Central London (런던이면 다 가능합니다!)",
+    "edu": "건양대학교 글로벌경영학부 13학번",
+    "career": "Preply 온라인 한국어 튜터 (2023~현재): 해외 학습자 대상 1:1 맞춤형 한국어 회화 및 발음 교정 수업\n인천공항 지상직 근무 (2024~2025): 외국인 승객 대상 영어 커뮤니케이션 및 안내 서비스\n에델만 코리아 재무팀 근무 (2020~2022): 재무 데이터 관리",
+    "intro": "안녕하세요 :) 런던에서 거주 중인 선생님입니다. Preply 등 다양한 과외 경험으로\n해외 한인 학생들에게 한국어와 한국식 수학을 쉽고 즐겁게 알려드리고 있습니다.\n언제든 질문 주시면 친절하고 자세하게 설명 드리겠습니다~!",
+    "style": "학생의 눈높이에 맞춰 천천히, 이해될 때까지 함께 배우는 친절한 수업을 진행합니다.\n편안한 분위기에서 질문하고 이야기할 수 있어요 :)",
+    "unavailable": "월요일 - 금요일까지 (오전 9시부터 오후 5시까지, 영국 시간 기준)",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-04",
+    "name": "정O욱",
+    "location": "영국 / 런던",
+    "subjects": "SAT, Common App Essay, AP Calculus BC, AP Psychology, AP English Literature(대학수준), 한국 커리큘럼 수학, 한국 커리큘럼 논술, HSK (~6급), JLPT (~N2)",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "Williams College / BA in Theatre / Class of 2021",
+    "career": "청심국제고등학교 Common Application Essay (미국 대학 자기소개서) 코치 2016~2018\nWilliams College Korean 101, 201 Teaching Assistant 2020~2021 (교수님의 건강상 부재로 강사 역할 수행)",
+    "intro": "청심국제중고등학교 졸업 (청심국제고 입학 수석)\nWilliams College (포브스 미국 대학 랭킹 #7) Bachelor of Arts\n학생의 성장이 보람인 정O욱입니다. 저 본인이 학창생활 당시 성적의 변동폭이 컸기에, 고민하는 학생의 마음을 이해할 수 있는 것이 장점이라고 생각합니다. 학생과 둘이서 발을 맞춰 나아가는 과외 수업을 하고자 합니다 :)",
+    "style": "학생의 기본기를 닦는 수업을 중시합니다! 요령을 가르치는 게 아니라 기초적 사고력과 논리력을 향상시키고자 합니다. 과목을 막론하고 실력 발휘를 할 수 있는 기반을 만들고, 학생이 전반적 공부에 대한 재미를 붙이게 하는 것이 목표입니다.",
+    "unavailable": "N/A",
+    "tags": [
+      "한국 교육과정",
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-05",
+    "name": "이O준",
+    "location": "영국 런던",
+    "subjects": "한국 수학 커리큘럼",
+    "mode": "대면, 비대면",
+    "inperson_area": "Angel 역 근방",
+    "edu": "City, University of London Actuarial science 학과",
+    "career": "한국에서 수학학원 2년 및 개인 과외 10명 이상 경험 있습니다!",
+    "intro": "안녕하세요 런던 시티대학교 보험계리학과 재학중인 이O준이라고 합니다!",
+    "style": "학생에 맞춰서 원하는 목표를 위해 같이 나아가겠습니다!",
+    "unavailable": "조율 가능",
+    "tags": [
+      "한국 교육과정",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-06",
+    "name": "조O주",
+    "location": "영국 / 런던",
+    "subjects": "한국어, 한국무용,",
+    "mode": "대면, 비대면",
+    "inperson_area": "서튼, 윔블던, 뉴몰든, 킹스턴",
+    "edu": "용인대학교 무용과 14학번",
+    "career": "예술중학교 시절부터 한국무용을 전공하며 전통연희, 농악도 함께했습니다.\n한글학교에서의 경력,\n한국무용(한국문화) 기본등 한국문화와 연결해서 가르친 경험이 있습니다.",
+    "intro": "K culture",
+    "style": "한국 문화에 관한 영상과 매치해서 지도 하고 있습니다.",
+    "unavailable": "9PM-9AM",
+    "tags": [
+      "어학·회화·입시",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-07",
+    "name": "배O혜",
+    "location": "영국/노팅엄",
+    "subjects": "GCSE-math,chemistry,biology/A-level-math,chemistry,biology/한국-중등수학,수능영어",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "노팅엄대학교 약학과 22학번",
+    "career": "고3-수능외국어영역 1년강의\n검정고시-수능수학 및 외국어영역\n중2-국제학교 수학강의(대수,기하)\n중2-대원/한영외고 영어(내신 및 모의고사)\nUniversity of Minnesota-chemistry\n기업임원-비즈니스 영어회화 강의",
+    "intro": "안녕하세요, 현재 노팅엄 약대 본과 4학년에 재학중인 배O혜입니다. 대학교 1학년때 부터 국제학교 학생 수학, 과학 및 영어를 꾸준히 강의하여 왔습니다. 수업을 하면서 가장 기뻤던 순간은 학생이 성적이 상승했을 때 이며, 매시간 성장하는 모습을 보여주었을 때입니다. 뿐만 아니라 성인 비즈니스 회화도 강의하고 있습니다.",
+    "style": "개인의 학습스타일을 분석하여, 그에 맞게 강의를 진행합니다. 많은 칭찬으로 학습동기를 잃지 않도록 하고 있습니다.",
+    "unavailable": "12월 중순까지는 영국시간기준 평일 오후 5시까지는 수업이 불가능합니다.",
+    "tags": [
+      "한국 교육과정",
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-08",
+    "name": "장O리",
+    "location": "영국 / 런던",
+    "subjects": "SAT, AP, A-Level, 한국 커리큘럼 고등수학, 과학 등",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 (Great London이면 어디든 괜찮습니다.)",
+    "edu": "도쿄대학교 물리학과 박사",
+    "career": "10년이상 초중고등학생을 대상으로 수학과 과학 과외 및 학원 강사의 경험이 있고, 다양한 수준과 성향의 학생들을 지도하며 맞춤형 학습 계획을 수립하고 수업을 진행했습니다. 또한 일본어 과외도 진행한 바 있으며, 학생들의 필요와 관심사에 맞춘 과목 확장이 가능합니다. 수업 외에도 학부모 상담을 통해 학습 진도와 전략을 공유하고 조율한 경험이 있습니다. 온라인과 오프라인 수업 모두 진행한 경험이 있으며, 상황에 맞춰 유연하게 수업 방식을 적용해왔습니다.",
+    "intro": "초중고등학생 수학·과학 지도 10년이상 물리학 박사 여선생님입니다! (온라인·오프라인 수업 가능)",
+    "style": "학생 수준과 성향에 맞춘 맞춤형 수업으로, 기초부터 심화까지 체계적으로 진행하며 부족한 부분을 보충하고 흥미를 유지하며 즐겁게 참여하는 수업!",
+    "unavailable": "특별히 없습니다.",
+    "tags": [
+      "한국 교육과정",
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-09",
+    "name": "최O호",
+    "location": "영국 / 런던",
+    "subjects": "Economics 선호. GCSE-Math",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "임페리얼 대학교 석사 23년도 졸업",
+    "career": "PWC 컨설팅, Barclays Investment Banking, 현재 100조 단위 국제 사모펀드 재직중.\nEconomics / Finance 과목 과외 및 에세이 피드백 경험있고 인터뷰 코칭도 경험있습니다.",
+    "intro": "안녕하세요 영국에서 학, 석사 졸업하고 금융계에서 일하고 있는 최O호라고 합니다. Business, Economics, Finance 관련 과목은 대학생레벨까지 강의 경험있습니다. Math도 GCSE 과외 경험있습니다. 취업 및 대학교 인터뷰 코칭도 진행중입니다.",
+    "style": "학생의 스타일에 맞추어 당장의 빠른 성과보다는 과목에 대한 자신감을 가질 수 있도록 이해를 시킨 후 깊게 넘어가는 방향성을 지향하고 있습니다.",
+    "unavailable": "평일 낮 시간대",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-10",
+    "name": "허O희",
+    "location": "서울 (영국 거주 2년)",
+    "subjects": "한국어,영어수업",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던에서 6월 말에 서울로 다시 돌아왔는데 다시 런던에 돌아가고 싶은 마음가지고 지원해봅니다.",
+    "edu": "문헌정보학과(교직이수), 국제통상학과 13학번",
+    "career": "일본에서 1년 동안 영어, 한국어를 가르쳤고, 고등학교에서 교사로 근무했습니다. 지금은 현재 컬컴이라는 영어스피킹 커뮤니티에서 리더로 활동하고 있어요",
+    "intro": "Energetic and positive Korean teacher with international teaching experience — making language learning fun, confident, and full of smiles! 😊",
+    "style": "언어는 연습이고 소통이라고 생각해요. 함께 그 수업 자리에서 익혀갈 수 있도록 노력해요 이미지가 아래 안들어가서 따로 연락주시면 사진 보내드릴게요!",
+    "unavailable": "프리한 편입니다",
+    "tags": [
+      "어학·회화·입시",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-11",
+    "name": "강O원",
+    "location": "영국/쉐필드",
+    "subjects": "Gcse ㅡ수학 과학 ALevel-생물 화학,의대 인터뷰 (영어수업) 의대 자기소개서",
+    "mode": "비대면",
+    "inperson_area": "영국 쉐필드",
+    "edu": "쉐필드 대학교 의과대학 25학번",
+    "career": "영국 11plus입학시험 . 영어회화지도 경험있습니다",
+    "intro": "영국 그래머스쿨. Gcse all 9. Alevel A*A*A(생물. 화학 수학)..epq-A.의대인터뷰 가능해요",
+    "style": "재학중 성실하게 공부해서 의대 진학 까지 했습니다 맡은학생은 기초부터 차근차근 지도합니다\n의대 4군데 오퍼받고 인터뷰했던 경험으로 인터뷰 지도 자기소개서 작성도 도움 드립니다",
+    "unavailable": "조율가능",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-12",
+    "name": "김O민",
+    "location": "영국/런던",
+    "subjects": "한국커리큘럼 영어",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "더럼대학교 교육학 석사",
+    "career": "영어유치원담임교사/영어학원 초중등 영어문법 독해티칭/ 고등학교 영어학원 TA/ 토익과외/ 성인영어회화그룹수업",
+    "intro": "안녕하세요 영국 러셀그룹 중 하나인 더럼대학교에서 교육학을 전공하고 영어유치원, 영어학원, 토익과외, 성인영어회화수업 등 영유아부터 성인까지 영어를 가르친 경력이 있으며 학생들 대부분이 재수강을 원했습니다!",
+    "style": "학생의 스타일에 맞춰 지루하지않고 다정하고 꼼꼼하게 수업을 진행합니다.",
+    "unavailable": "없음",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-13",
+    "name": "허O우",
+    "location": "영국 / 글라스고",
+    "subjects": "GCSE, IB, SAT & ACT, TOEFL",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "University College London, BA Philosophy, 18학번\nUniversity of Glasgow, MSc Computer Science, 25학번",
+    "career": "2018 - 2021 학사과정 @UCL\n\nTeaching Assistant @Ivyline Seoul, South Korea (2018.07 - 2020.12)\n- 영미 대학 입시 개별상담 진행\n- SAT Reading, Math 과목 보충수업 담당\n\nLecturer @크리스어학원 Daejeon, South Korea (2021.07 - 2022.03, 2024.04 - 2024.09)\n- 직장인 및 유학 희망자 대상 ESL 및 영문문서 독해 강의 담당\n- 강의 맞춤 교재 제작에 참여\n- 기업 대상 비즈니스 영어 출강 강사\n\n2022 - 2023 병역의무 이행\n\nTutor @영국에듀어학원 Seoul, South Korea (2023.10 - 2024.03)\n- IB 및 A-level 과목 개인과외 진행 (Philosophy, English Literature)\n- 학생 커스텀 커리큘럼 제작\n\nTutor @아벨어학원 Daejeon, South Korea (2024.04 - 2024.09)\n- TOEFL, IELTS 및 AP/IB 등 해외 고등학교 커리큘럼 과외 진행\n- 유학 희망자 개인상담 및 로드맵 설계 진행\n\n2024 - 2025 석사과정 @University of Glasgow",
+    "intro": "안녕하세요, 4년 이상 해외 입시 및 외국어 강사와 개인과외 경력의 허O우 강사입니다.\n현재 철학 학사와 컴퓨터공학 석사 학력을 보유하고 있으며 유학원, 어학원, 개인과외 등 폭넓고 세분화된 티칭 경험이 있습니다.\n일반적인 과외에서는 얻을 수 없는 과목 통합적 수업을 통해 문이과를 넘나드는 비판적 사고력을 학생들에게 제공해 왔습니다. 개별 과목의 고득점을 통한 단기적 성취를 잡음과 동시에 장기적으로 유능한 인재들을 육성하는 것이 저의 강사로서 목표입니다.",
+    "style": "학생의 목표, 기간, 현재까지 쌓아올린 실력 등을 총합하여 현실적인 로드맵과 최대 목표 로드맵을 설정합니다. 이후 학생이 따라올 수 있는 진도에 맞춰 두 로드맵 사이에서 적절한 합의점을 찾아 뒤쳐지지는 않되, 동시에 노려볼만한 목표지점을 두며 달성 의욕을 계속해서 심어주는 과외 진행 방식을 고수하고 있습니다.\n\n한 가지 과목에서 배운 사고 패턴을 타 과목 및 시험에 적용하는 방식 또한 제 수업의 도드라지는 특징입니다. 예를 들어 수학적 추이성을 이용한 문제를 푸는 방식을 알려줬다면, 이와 같은 문제해결 방법을 SAT 에세이에 적용을 시켜 보다 논리적인 글쓰기가 가능케 합니다. 이를 통해 한 가지 과목만 잘하는 것이 아닌 과목통합적 사고력을 증진시키는 것 또한 매우 중요한 학생능력이라고 생각하며, 이를 통해 전체적인 대입 결과가 보다 좋게 나오는 성과를 본 적 또한 있습니다.",
+    "unavailable": "현지 시각: GMT\n월 ~ 수 (0900 - 1700)\n목 ~ 금 (0900 - 1300)",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-14",
+    "name": "조O영",
+    "location": "영국/맨체스터",
+    "subjects": "GCSEs 수학 생물학 화학 물리학, A-Levels 수학 생물학 화학 물리학, 영어, 영어 회화",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "맨체스터 대학교 생화학과 22학번 (졸업생)",
+    "career": "맨체스터대학교 생화학 전공 졸업생으로, iGCSE 및 A-Level Maths, Chemistry, Physics 와 Biology 과목을 중심으로 과외를 진행해왔습니다. 영국 커리큘럼에 맞춘 학습법과 실제 시험 기출 분석을 통해 학생들이 개념을 정확히 이해하고 고득점을 달성할 수 있도록 지도합니다.\n또한, 영국 유학 준비생들을 대상으로 영어 회화 및 에세이 작성 지도를 병행하며, 현지 생활과 학업 적응에 도움이 되는 실용적인 표현과 학문적 영어 사용법을 함께 가르칩니다.\n대학교 재학 중에는 연구실 실험, 단백질 정제, 효소 분석, 분자모델링 등 다양한 생화학 연구 경험을 쌓아 과학적 개념을 실제 사례와 연계해 설명할 수 있습니다. 이론뿐 아니라 응용력 향상에 초점을 맞춘 수업을 제공합니다.",
+    "intro": "안녕하세요! 맨체스터대학교에서 생화학(BSc (Hons) Biochemistry) 을 전공한 조O영입니다.\n\n영국에서 학부를 졸업했고, 그 전에 국제학교에서 GCSE와 A-Level 과정을 직접 이수한 경험이 있습니다. 그래서 학생들이 어디에서 어려움을 느끼는지, 어떤 식으로 공부해야 성적을 올릴 수 있는지를 누구보다 잘 이해하고 있습니다.\n저는 단순히 공식을 암기하는 수업보다는, ‘왜 이런 반응이 일어나는가’ 를 이해하고 논리적으로 문제를 접근하는 방법을 알려주는 데 집중합니다.\n시험 대비뿐만 아니라, 과학 개념을 깊이 이해하고 스스로 사고할 수 있도록 지도합니다.\n또한 영국 유학을 준비하는 학생들에게는 영어 회화와 에세이 작성도 함께 도와드리고 있습니다.\n영국에서 실제로 생활하고 공부한 경험을 바탕으로, 학생들이 언어뿐 아니라 문화적인 부분까지 자연스럽게 익힐 수 있도록 돕습니다.\n학생 한 명 한 명의 목표와 수준에 맞춘 맞춤형 수업을 진행하며, 성적 향상뿐만 아니라 ‘공부가 재밌다’고 느낄 수 있는 수업을 만드는 것을 목표로 하고 있습니다.",
+    "style": "제 수업은 ‘이해 중심 + 문제 적용형’ 방식입니다.\n학생이 단순히 외우는 것이 아니라, 개념을 직접 설명할 수 있을 정도로 깊이 이해하도록 돕습니다.\n1. 개념 → 예시 → 응용 문제 순서로 진행하며,\n학생이 스스로 사고하고 답을 이끌어내는 연습을 꾸준히 합니다.\n2. 기출문제 분석과 시험 전략도 함께 다룹니다.\niGCSE / A-Level 시험에서 자주 등장하는 표현, 함정, 채점 포인트를 정리해 실전 감각을 키워줍니다.\n3. 학생마다 학습 스타일이 다르기 때문에,\n처음 상담을 통해 수준·목표·학습 습관을 파악한 뒤 맞춤형 커리큘럼을 설계합니다.\n필요할 경우 영어로 수업을 진행하거나, 과학 개념을 영어로 표현하는 연습도 병행합니다.\n영국에서 공부한 경험을 바탕으로, 현지식 설명과 한국식 개념 정리를 균형 있게 섞은 수업을 제공합니다.",
+    "unavailable": "영국 시간 기준 월,화,목,금 11:00-19:00",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-15",
+    "name": "강O준",
+    "location": "영국/런던",
+    "subjects": "한국 커리큘럼 수학, 중국어",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던-센트럴",
+    "edu": "Tianjin university- 건축학과 18학번/ RCA- MA architecture 25학번",
+    "career": "2018- 중학생 수학과외(선행위주), 중간고사 점수 향상, 2019- 직장인 영어과외(어휘, 문법 위주),2020- 영어학원 클리닉진행(중학생) 영어원서 독해 및 문법, 2021- 고등학생 영어과외(서울대 진학)",
+    "intro": "성실하고, 열심히 하려고 합니다.",
+    "style": "전반적으로 학생 스타일에 맞춰서 수업하려고 노력하고, 잘 따라올수있게 리드해주는 스타일입니다.",
+    "unavailable": "평일 6시 이후ㅡ 주말 가능",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-16",
+    "name": "이O수",
+    "location": "헝가리/부다페스트",
+    "subjects": "한국어",
+    "mode": "대면, 비대면",
+    "inperson_area": "부다페스트 - 페스트 사이드",
+    "edu": "부다페스트 공대 건축 석사 과정",
+    "career": "저는 건축을 전공했고 한국과 미국 그리고 지금은 헝가리에서 생활하며 다양한 사람들과 실제로 부딪치며 일해 온 이O수입니다. 현대자동차 미국 조지아 배터리 공장 현장에서 매니저로 일하면서 영어로 회의하고 협력업체를 조율했고 현장에서 바로바로 판단해야 하는 상황들을 많이 경험했습니다. 한국에서는 설계사무소에서 주거 및 공장 프로젝트를 맡아 실무를 배웠습니다.\n\n현재는 헝가리 부다페스트에서 공부하며 국제적인 환경에서 생활하고 있어 한국어를 처음 배우는 분들이 어떤 부분에서 어려움을 느끼는지 직접 보고 있습니다. 그래서 제가 아는 방식 그대로 실생활에서 바로 쓰는 한국어 표현과 자연스러운 말투를 중심으로 쉽게 설명해 드릴 수 있습니다. 편하게 배우고 싶고 실제로 말이 되는 한국어를 배우고 싶은 분들께 도움이 될 거라 생각합니다.",
+    "intro": "안녕하세요 저는 이O수입니다. 한국과 미국 그리고 헝가리에서 일하고 공부하며 다양한 문화권 사람들과 함께해 왔습니다. 자연스럽고 실생활 중심의 한국어를 편하게 배울 수 있도록 도와드리겠습니다.",
+    "style": "제 수업은 실생활에서 바로 쓰는 표현을 중심으로 진행됩니다. 복잡한 문법보다 자연스럽게 말할 수 있도록 상황별 예시와 대화를 많이 사용합니다. 부담 없이 편하게 배우는 분위기를 중요하게 생각합니다.",
+    "unavailable": "조율 가능",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-17",
+    "name": "김O강",
+    "location": "런던",
+    "subjects": "한국 커리큘럼 수학, 물리, IT (기계공학 -한국 data science & AI 프랑스 international business management- 영국)",
+    "mode": "비대면",
+    "inperson_area": "런던, 카나리와프, 보우커먼 , 웨스트 일부 지역",
+    "edu": "전남대학교 기계공학과 11학번, DSTI paris Data science & AI 24 cohort, 퀸메리 런던 국제경영학 25cohort",
+    "career": "10년간 영상, 학원, 국가보조 사업 등등 학생 가르쳤습니다. 아마추어 통역일을 했었습니다.",
+    "intro": "드릴처럼 파버리는 꼬꼬무 스타일 공학에서부터 사회 과학까지 섭렵",
+    "style": "문제에서 개념을 파고들고 파고들어 부족한 부분을 결국 찾아내어 보완하는 스타일 입니다.",
+    "unavailable": "아직 조율가능",
+    "tags": [
+      "한국 교육과정",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-18",
+    "name": "공O호",
+    "location": "영국/런던",
+    "subjects": "영어(아이엘츠, 토익, 문법, 회화 등), 국어",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "런던대학교 아프리카어문학과 박사과정",
+    "career": "정철어학원 영어 강사: 2022-2023/영어 과외: 2023-2024/한국외국어대학교 아프리카어문학과 조교(TA): 2023 -2024",
+    "intro": "안녕하세요, 현재 영국 런던대학교에서 박사 과정을 밟고 있는 공O호입니다.\n\n저는 소위 말하는 '네이티브'나 '조기 유학생' 출신이 아닙니다. 한국에서 초·중·고를 졸업하고 국내 대학에서 석사 학위까지 마친, 순수 국내파 학습자였습니다. 그렇기에 영어가 한국인에게 얼마나 거대한 장벽인지, 단어 하나를 외우고 문장 하나를 입 밖으로 내뱉는 것이 얼마나 큰 도전인지 누구보다 깊이 공감합니다.\n\n제가 영국 유학을 준비하고 현지에서 박사 연구를 수행하며 깨달은 핵심은 하나입니다. **\"언어는 공부하는 것이 아니라 사용하는 것\"**입니다.\n\n저는 한국식 영어 교육의 한계인 '어려운 문법 용어'와 '죽은 영어'에서 벗어나려 노력했습니다. 그 결과, 지금은 연구자들과 영어로 토론하고 글을 쓰는 위치에 서게 되었습니다. 제가 직접 겪으며 시행착오 끝에 얻어낸 **'한국인 맞춤형 영어 습득 노하우'**를 이제 여러분과 나누고자 합니다.\n\n학습자의 입장에서 가장 가려운 곳을 긁어주는 든든한 페이스메이커가 되어드리겠습니다. 단순히 지식을 전달하는 선생님을 넘어, 영어가 여러분의 꿈에 걸림돌이 아닌 날개가 될 수 있도록 돕겠습니다.",
+    "style": "영어를 10년 넘게 배워도 입이 떨어지지 않는 이유는 우리가 '언어'가 아닌 '시험용 공식'으로 배웠기 때문입니다. 저는 한국에서 석사까지 마친 후 영국 런던대 박사 과정에 진학하며, 한국인에게 최적화된 영어 습득 방식을 체득했습니다.\n\n수업의 특징:\n\nNo Grammar Jargon: '관계대명사의 계속적 용법' 같은 어려운 용어 대신, 문장의 구조를 직관적으로 이해하도록 돕습니다.\n\nAll-in-One: 독해를 하며 자연스럽게 듣기를 병행하고, 배운 표현을 바로 쓰기와 말하기로 연결합니다.\n\nLocal Insight: 영국 박사 과정 중인 만큼, 가장 세련되고 현장감 넘치는 표현을 가르칩니다.\n\n무작정 외우는 영어는 이제 그만하세요. 제가 걸어온 길을 바탕으로 가장 효율적인 지름길을 안내하겠습니다.",
+    "unavailable": "없습니다.",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-19",
+    "name": "김O화",
+    "location": "프랑스",
+    "subjects": "토플, 토익, 프랑스어, AP, 영어",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "연세대학교 언더우드 국제학부, 17학번 + 파리정치대학 석사 재학중",
+    "career": "학부시절부터 현재까지 쭉 과외 경험 있습니다 :)",
+    "intro": "다수에 해외 경험과 과외 경력으로 믿고 따라와 주세요!",
+    "style": "꼼꼼하고 친절한 수업으로 원하는 목표 점수 달성에 도움을 드립니다 :)",
+    "unavailable": "따로 없습니다.",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-20",
+    "name": "이O나",
+    "location": "영국/런던",
+    "subjects": "IB biology / IB math / IB korean",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "King's college london / Biochemistry / 25학번",
+    "career": "대학 전 겨울방학에 아이비 줌 온라인 과외를 일주일에 두 번정도 진행했습니다. 과목은 생물, 수학, 한국어로, EE와 IA 첨삭도 같이 진행했습니다.",
+    "intro": "안녕하세요, 저는 이O나입니다.\n독일에서 중·고등학교를 졸업하고, King's College London (KCL)에서 생화화학을 전공하고 있습니다.\n저는 IB 첨삭/과외 및 입시 컨설팅을 진행해왔으며, 지금까지 고대, UCL 등 대학에 학생을 합격시킨 실적이 있습니다.",
+    "style": "빠른 진도 소화, 기출문제 분석, 출제 가능성이 높은 문제에 집중",
+    "unavailable": "런던 기준 평일 ~오후 6시",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-21",
+    "name": "이O은",
+    "location": "영국 / 런던",
+    "subjects": "TOEFL, 한국 중고등 영어&국어, 수능 대비, 기본 회화, 원서 읽기",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 센트럴",
+    "edu": "서강대학교 경제학과 재학",
+    "career": "2023년: 고3 수능 영어 과외 1년, 이투스 247 윈터스쿨 조교\n2024: 스카이탭 비대면 영어 과외, 강남 대성 국어 조교\n2025: 삼성 드림클래스 멘토 (중학생 대상 비대면 지도)",
+    "intro": "안녕하세요! 저는 한국에서 국제고등학교를 졸업하고 서강대학교 재학 중이며 현재 런던에서 1년 간의 교환학생 중입니다. 중고등 아이들을 대상으로 대면과 비대면 모두 많은 과외 경험이 있습니다.",
+    "style": "언어의 경우 독해 실력 향상이 기본 목표가 되어야 한다고 생각합니다. 학생의 성향과 수준에 맞추어 수업해나가고자 합니다.",
+    "unavailable": "조율 가능",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-22",
+    "name": "이O서",
+    "location": "영국 / 런던",
+    "subjects": "한국교육과정( 초중 영어, 수학), 한국어",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 센트럴 부근 or 런던 Wembely",
+    "edu": "런던시티대학교(석사) - 미디어커뮤니케이션 학과 재학중",
+    "career": "* 영어 학원 강사 및 개인 과외 경험 약 3년\n\n* 미디어 업계 프로듀서 경력 6년\n(해외 클라이언트 및 외주사와의 커뮤니케이션을 담당하며 비지니스 영어에서 지속적으로 사용)\n\n* 현재 런던 시티대학교에서 미디어 전공 석사 과정 재학 중",
+    "intro": "학생의 수준과 성향에 맞춰 무리하지 않으면서도 꾸준히 성장할 수 있도록 지도하는 선생님, 이O서입니다.\n특히 학습 속도가 더딘 학생들의 어려움을 잘 이해하고 있어, 각자에게 맞는 방식으로 부담 없이, 재미있게 공부를 이어갈 수 있는 수업을 진행하고 있습니다 :)\n\nHello! I’m 이O서, a Korean tutor. I tailor my lessons to each student’s level and learning style, focusing on practical, everyday Korean that can be used in real-life situations. I’d love to help you feel more comfortable and confident speaking Korean!",
+    "style": "* 학생의 현재 실력, 학습 속도, 생활 패턴과 성격을 먼저 파악한 뒤 개인 맞춤형 수업 진행\n예를 들어, 이미 학습 습관이 잘 잡힌 학생에게는 수준에 맞춘 과제와 적절한 강도의 수업 제공\n또는 공부에 흥미가 낮은 학생에게는 부담을 줄이면서 흥미를 느낄 수 있는 방식으로 접근\n\n* 영어 수업의 경우, 시험 중심의 입시 영어에만 국한되지 않고 실제 현지에서 사용하는 자연스러운 영어 표현을 함께 익혀 장기적으로 영어를 활용할 수 있는 힘을 기를 수 있도록 수업 진행.\n\n* 한국어 수업의 경우, 실제 한국인이 일상에서 사용하는 자연스러운 표현을 익힐 수 있도록 수업 중 수시로 교정을 함께 진행. 단순히 배우는 데서 그치지 않고, 장기적으로 한국어를 편안하고 자신 있게 사용할 수 있도록 유도.",
+    "unavailable": "조율가능",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-23",
+    "name": "허O서",
+    "location": "독일 / 베를린",
+    "subjects": "IELTS, 한국 커리큘럼 영어 및 국어, 미국 및 독일 입시, ACT",
+    "mode": "대면, 비대면",
+    "inperson_area": "베를린 미테, 샤를로텐부르크, 스테글리츠-젤렌도르프",
+    "edu": "베를린 자유대학교 북미학과 25학번",
+    "career": "시험 성적: IELTS 7.5, 2025 수능 국어 및 영어 1등급, ACT 33\n한국 거주 학생 대상으로 수능 영어 과외 경험 3개월 있음\nGrinnell College, CWRU, George Washington Elliot School 합격",
+    "intro": "수준에 상관없이 친절하게 가르쳐드립니다. 상위권 학생이 생각하는 법을 알려드립니다.",
+    "style": "수업은 1주일 2시간 기본으로 줌 혹은 구글 미트로 진행됩니다.\n첫수업: 테스트 문제를 미리 보내드리고 학생의 수준을 파악한 후 커리큘럼을 함께 상의합니다.\n2시간 기준으로 첫 20분은 단어시험 및 숙제 검사, 이후 개념 설명과 문제 풀이 피드백을 해드립니다. 이후 질문은 아무 때나 가능합니다.",
+    "unavailable": "독일 시간 기준 월요일 오전 11시 이전\n화요일 ~ 금요일 오후 8시 이전",
+    "tags": [
+      "한국 교육과정",
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-24",
+    "name": "한O희",
+    "location": "영국/런던",
+    "subjects": "GCSE, 한국커리큘럼 영어, ABRSM 음악수업",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "킹스칼리지 Life, Health and Biosciences Foundation",
+    "career": "GCSE 수학, triple science, music 과외 경험",
+    "intro": "어렸을 때부터 영국에서 유학생활을 오래 하며 혼자서 수학과 과학을 체계적으로 공부해왔고, GCSE 수학·Triple Science 경험을 바탕으로 이해 중심의 설명이 강점입니다.",
+    "style": "개념을 먼저 확실히 잡고 예시와 문제로 연결해 이해를 돕는 스타일이며, 학생이 헷갈리는 지점을 바로 짚어주는 수업을 합니다.",
+    "unavailable": "금요일 오전 9시 - 오후 6시",
+    "tags": [
+      "한국 교육과정",
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-25",
+    "name": "유O종",
+    "location": "영국/런던",
+    "subjects": "한국어",
+    "mode": "대면, 비대면",
+    "inperson_area": "central london, west london",
+    "edu": "London South Bank University, International Relations 전공",
+    "career": "영어학원에서 약 7개월 파트타임 경력있음, 7세부터 13세까지, 영어원화를 주제로 간단한 스피킹/리스닝/라이팅을 주도함",
+    "intro": "안녕하세요 현재 런던에서 학부졸업후 졸업비자로 있고있습니다. 경력은 영어학원 파트 타임이지만 일을하는동안 즐겁게 아이들과 소통하고 가르치게 돼서 좋은 경험이었습니다.",
+    "style": "커리큘럼 중시",
+    "unavailable": "아직 없음",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-26",
+    "name": "황O혜",
+    "location": "런던",
+    "subjects": "한국어 초중고급반 과외",
+    "mode": "대면",
+    "inperson_area": "대면",
+    "edu": "오산대학교 마케팅경영학과 11학번",
+    "career": "(01.2018 - 12.2021)\n아나운서 아카데미 수료\n기업강의 강사\n청소년수련관 스피치수업 강사\n온스피치학원 스피치 강사\n(01.2022 - 12.2024)\n외국인 대상 한국어 수업 대면 진행",
+    "intro": "Hi there! I am a native Korean speaker currently living in London on a Youth Mobility visa.\nI offer fun and engaging Korean lessons for all levels, from absolute beginners to advanced learners. Whether you want to learn for K-pop, K-dramas, travel, or business, I can tailor our sessions to your specific goals.",
+    "style": "I believe every student learns differently. My approach is entirely student-centred, meaning I adapt my teaching methods to suit your individual learning style. We can focus on whatever you find most challenging, making sure our sessions are both productive and enjoyable.",
+    "unavailable": "일요일은 불가합니다",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽"
+    ]
+  },
+  {
+    "id": "T-27",
+    "name": "오O미",
+    "location": "영국/런던",
+    "subjects": "GCSE, A-Level, Undergraduate Math",
+    "mode": "대면",
+    "inperson_area": "West London, New Malden",
+    "edu": "London School of Economics and Political Sciences, MSc Statistics",
+    "career": "학생 시절 그리고 졸업후에 A-Level, GCSE 다년간의 수학 과외 경험, 영국 금융계에서 15년이상 근무.",
+    "intro": "학생 맞춤 수학 과외",
+    "style": "학생 개개인에 맞는 수학 과외합니다.",
+    "unavailable": "아직은 없네요",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽"
+    ]
+  },
+  {
+    "id": "T-28",
+    "name": "박O민",
+    "location": "영국 / 런던",
+    "subjects": "GCSE 수학 및 모든 과학 과목, A Level 수학, 물리, 화학",
+    "mode": "대면, 비대면",
+    "inperson_area": "Central London 및 South London 전부 가능",
+    "edu": "University College London, Mathematics, 20학번",
+    "career": "A level 수학 세명\nA level 물리 한명\nGCSE 수학 두명\nGCSE 물리 화학 한명\n\n모든 학생 기존 중•하 등급에서 최종 A*혹은 grade 9 취득",
+    "intro": "안녕하세요!\n영국에서 중•고등 과정을 밟고 대학 졸업 후 은행에서 직장생활 중, 직장을 포기하고 전문적으로 과외를 하고 있습니다. 과와는 대학시절 부터 꾸준히 해왔으며, 성격은 밝고 무엇이든 열심 성실히 하는 편입니다 :)",
+    "style": "수업자체가 학생에 맞춰 진행 되기에, 1대1 과외를 선호합니다. 개념강의 및 등급 향상에 강점이 있고, 수업방식이 정해져있기보단, 학생 및 학부모님과 충분한 대화 후 필요에 맞게 진행 하고 있습니다. 예) 개념이 잘 이해가 안된 경우, 문제에 적용하는것이 어려운 경우, 실수가 많은 경우, 문제 유형이 달라졌을때 풀지 못하는 경우 등 학생의 약점을 파악하고 보완함으로써 성적 향상 및 과목에대한 흥미 및 이해도 증진.",
+    "unavailable": "영국 기준 토요일 4시 이후 및 일요일 불가능",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-29",
+    "name": "임OOO나",
+    "location": "런던",
+    "subjects": "11+/GCSE/A-Level English/Oxbridge interview preparation",
+    "mode": "비대면",
+    "inperson_area": "Cambridge",
+    "edu": "Robinson College - University of Cambridge/2학년/영문과",
+    "career": "고등학생 때 부터 영어 과외를 꾸준히 해오고 있습니다.",
+    "intro": "Hello! I'm a 2nd year English student at Cambridge University. I have experience tutoring a broad range of ages – from 5–16 – so I’m very happy to tutor all ages in English as well as helping with applications for all universities, especially for English at Cambridge. At university, I am very immersed in student journalism – Section Editor for Varsity and The Cambridge Student and Editor in Chief of Cambridge Girl Talk – which has really strengthened my attention to detail and commitment to clarity and precision in writing.",
+    "style": "I achieved A*s and As in all my A-levels, and I bring that same dedication and enthusiasm to my teaching. I structure my sessions clearly but flexibly, ensuring students know their goals each lesson while allowing space to focus on specific areas they find challenging. I’m eager to help students find the best way to express their ideas – whether that’s crafting strong personal statements or academic essays.",
+    "unavailable": "From 12AM to 12PM (UK Time)",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-30",
+    "name": "윤O현",
+    "location": "영국 / 런던",
+    "subjects": "Key Stage 1 - 4, GCSE, A-Level 수학, 경제",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "London School of Economics MSc Management & Strategy 25학번, BSc Management 16학번",
+    "career": "초등학생부터 A-level까지 가르친 경험이 있으며, 특히 A-level 가르친 학생들 중 UCL 진학, 와세다 대학교 진학 성공. GCSE 수학도 B에서 A까지 성적 향상",
+    "intro": "안녕하세요, LSE BSc Management 졸업 후 한국에서 PwC Strategy&에서 전략 컨설턴트로 5년 간 근무하다 현재 영국으로 돌아와 LSE MSc Management & Strategy 석사 공부 중입니다.",
+    "style": "학생 개별 눈높이에 맞춰 수업을 진행합니다. 초등학생부터 A-level 학생까지 모두 가르칠 수 있는 폭넓은 경험을 보유하고 있으며, 가르치는 과목은 주로 수학과 경제 과목입니다. 학생이 원하는 목적이 시험을 잘보는 스킬일 경우 시험 스킬을, 개념에 대한 이해도를 올리고 싶으면 기초 개념 설명 등 목적에 맞춰 수업이 가능합니다.",
+    "unavailable": "평일 저녁 시간대 또는 주말 시간 선호",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-31",
+    "name": "도O광",
+    "location": "영국 / 런던",
+    "subjects": "아이엘츠, foundation, 실생활 영어 스피킹, 영화 이론, 영국 학부+석사 에세이/논문 첨삭",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "King's College London BA in Film Studies 19학번, MA in Film and Philosophy 24학번",
+    "career": "티칭 경력\n\n2024년 5월-2024년 8월 에이프릴 어학원 고급반 담임\n\n이외 경력\n\n2025년 4월 뉴욕+LA <보통의 가족> 프리미어 상영 감독 Q&A 한-영 통역사\n2023년 10월-2025년 11월 리바이스 Carnaby Street 스타일리스트\n2022년 6월-2022년 10월 BFI 런던 영화제 프로그램 & 스크리닝 코디네이터\n2021년 6월-2021년 11월 부산국제영화제 프로그램팀 해외영화 담당\n2021년 1월-2021년 5월 전주국제영화제 프로그램팀 해외영화 코디네이터\n2020년 6월-2020년 11월 부산국제영화제 프로그램팀 해외영화 담당\n\n논문\n2024 석사 논문 <\n2019 학부 논문\n\n외\n영국 고등학교 1년, 학부 3년, 석사 1년을 거치며 연간 평균 16편 2-3천자 에세이 작성",
+    "intro": "런던 11년 거주, 런던에서 고등학교부터 영화이론 및 철학 학부와 석사를 마치고 박사 준비 중입니다. 현지 실생활 영어 스피킹부터 아이엘츠, 영화 이론, 학석사 에세이 및 논문 첨삭까지 함께 걸어가요!",
+    "style": "영화로 배우는 영어, 단어만 암기하는 주입식 영어가 아닌 실생활 영어로 재미있는 영어, 단기간 아이엘츠 점수 취득",
+    "unavailable": "런던 아침 8시부터 저녁 9시까지는 보통은 다 유동적으로 가능합니다. 시차에 따라 조정할 수 있습니다.",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-32",
+    "name": "원O현",
+    "location": "영국/런던",
+    "subjects": "GCSE: Maths, Chemistry, Physics, A-levels : Maths, Further Maths, Uni admission tests: MAT, STEP",
+    "mode": "대면, 비대면",
+    "inperson_area": "South West London",
+    "edu": "University College London (UCL) 대학교 Mathematics and Statistical Science 학과 17학번",
+    "career": "- 튜터 경력: 4-5년\n- GCSE Mathematics: A* (96%)\n- A-level Mathematics: A* / Further Mathematics: A* (AS Year 12 모두 100점)\n- AEA Mathematics: Distinction\n- UCL BSc Mathematics & Statistical Science: First Class (4.0/4.0)\n- Bayes Business School MSc Actuarial Science: Distinction",
+    "intro": "안녕하세요. UCL에서 수학, 통계학을 전공하고, 현재 영국 보험사에서 계리사(Actuary) 로 근무 중인 튜터입니다.\n한국 중학교 졸업 후 영국 Year 10부터 정규 과정(GCSE → A-level)으로 공부하며 대학 입시까지 직접 경험했습니다.\n\n5월 초까지 소수 정예 집중 모집합니다",
+    "style": "- 첫 시간: 레벨 진단 + 목표 설정 + 학습 플랜\n- 이후: 단원별 개념 정리 → 기출/모의 풀이 → 오답/약점 압축\n(필요 시 MAT/STEP/Oxbridge 인터뷰 준비도 가능)",
+    "unavailable": "평일 9-12시, 14-17시 불가능",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-33",
+    "name": "이O성",
+    "location": "런던",
+    "subjects": "English speaking including OPIC, Japanese Speaking, Korean to foreigners",
+    "mode": "대면, 비대면",
+    "inperson_area": "London(아직 구체적 거주지가 정해지지 않았습니다)",
+    "edu": "한국외국어대학교(서울) 일본어, 경제학 12학번",
+    "career": "수능 영어, 검정고시 과외 2년, 영어 회화 과외 2년(자체 교재 PPT 유), 해외영업 4년",
+    "intro": "한국외대(서울) 졸. 언어를 가장 쉽게 가르치는 선생님입니다. 최소한의 문법 만으로도 수 없이 많은 문장들이 만들어 지는 신기한 경험을 전달해 드리겠습니다.",
+    "style": "1. 형식적인 문법 설명보단 그 문법이 본질적으로 어떻게 쓰이는지 설명\n2. 유머러스\n3. 쉬운 설명\n4. 열정적인",
+    "unavailable": "아직 직장이 정해지지 않아서 미정입니다",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-34",
+    "name": "진O민",
+    "location": "영국 / 런던",
+    "subjects": "한국어 중고급 수업, KPOP 댄스 수업",
+    "mode": "대면, 비대면",
+    "inperson_area": "영국 런던 내",
+    "edu": "University of Exeter, MA Theatre Education, 2024-2025 석사\n가천대학교 연극영화과 17학번 학사",
+    "career": "현재 Preply 한국어 튜터\n2025 World Travel Market 2025 한국관 한-영 통역\n2024-2025 University of Exeter, 한국 학생회와 함께 K-POP댄스 수업과 한글 수업 운영\n2022 K-Wave Festival K-Culture Booth 운영",
+    "intro": "안녕하세요! 영국에서 예술교육 석사를 마치고, 현재 런던에서 문화와 언어를 가르치고 있는 선생님입니다.\nK-POP과 한국 문화부터 기초·회화 한국어까지, 재미있지만 효과적인 수업을 지향해요.\n저와 함께 즐겁고 꾸준하게 한국어 실력을 키워봐요!",
+    "style": "저는 쉐도잉과 이해 기반 반복 학습을 가장 중요하게 생각합니다.\n말하기 실력은 결국 “많이, 직접 말해볼 때” 가장 빠르게 는다고 믿어요.\n충분히 이해한 뒤 반복 연습을 통해 자연스럽게 말할 수 있도록 도와드립니다.\n재미있게, 하지만 확실하게 실력을 올리고 싶은 분들 환영해요!",
+    "unavailable": "일요일",
+    "tags": [
+      "어학·회화·입시",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-35",
+    "name": "이O현",
+    "location": "영국 / 런던",
+    "subjects": "한국어, GCSE 수학, GCSE 영어 literature/language",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "Goldsmiths 대학교 business 학과 2021학번",
+    "career": "런던에서 성장하여 2세부터 영국에서 교육을 받았으며, 2021년 **Goldsmiths, University of London**을 2:1 (Upper Second-Class Honours) 성적으로 졸업했습니다.\n영어와 수학 지도 경험을 바탕으로 11세부터 18세까지의 학생들을 대상으로 학업 성취도 향상 및 시험 대비 수업을 진행해왔습니다.\n\n또한 2022년부터 2024년까지 K-POP 관련 콘서트 및 아이돌 행사에서 통역 및 번역 업무를 수행하며 전문적인 언어 능력과 커뮤니케이션 역량을 쌓았습니다.",
+    "intro": "안녕하세요, 26살이고 초등학교부터 중학교, 고등학교까지 모두 런던에서 졸업했으며 현재도 런던에 거주하고 있습니다. 어릴 때부터 다양한 문화 속에서 자라 자연스럽게 폭넓은 시각을 갖게 되었고, 사람들과 어울리고 소통하는 것을 좋아합니다. 밝고 책임감 있는 성격으로, 새로운 환경에도 잘 적응하며 꾸준히 배우고 성장하는 삶을 지향하고 있습니다.",
+    "style": "저는 다음을 중요하게 생각합니다:\n• 학생 맞춤형 수업 설계\n• 개념 이해 중심의 학습\n•. 시험 점수 향상과 학습 자신감 동시 성장\n• 편안하지만 집중력 있는 수업 분위기\n\n학생이 “공부가 조금은 재미있어졌다”라고 말할 때 가장 큰 보람을 느낍니다.\n성적 향상은 물론, 장기적으로 스스로 공부할 수 있는 힘을 길러주는 선생님이 되겠습니다.",
+    "unavailable": "없음",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-36",
+    "name": "황O성",
+    "location": "영국 / 런던",
+    "subjects": "회화 등등",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "RMIT University Fashion Merchandising 19학번",
+    "career": "IELTS overall 6.5 (SPeaking 7.5)",
+    "intro": "안녕하세요 영어를 즐겁게 재밌게 만들어드리는 황O성입니다",
+    "style": "회화 위주",
+    "unavailable": "목,금,토,일",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-37",
+    "name": "김O영",
+    "location": "영국/ 런던",
+    "subjects": "• 한국어 기초 회화\n• 한국어 읽기 쓰기\n• 한국어 문법\n• GCSE Korean 시험 대비\n• 한국 문화 및 일상 표현",
+    "mode": "대면, 비대면",
+    "inperson_area": "Central London",
+    "edu": "Goldsmiths, University of London, MA Luxury Brand Management",
+    "career": "런던에 거주 중인 한국인으로 다양한 국제 환경에서 커뮤니케이션 경험을 쌓았습니다. 패션 및 뷰티 관련 회사에서 근무하며 브랜드 콘텐츠 제작과 고객 커뮤니케이션 업무를 경험했으며, 런던 이벤트 행사에서는 외국인 고객 응대와 운영 보조를 수행했습니다. 또한 영국 charity 기관에서 소셜미디어 콘텐츠 제작 및 운영 업무를 지원한 경험이 있습니다.\n\n이러한 경험을 통해 다양한 배경의 사람들과 소통하는 능력을 키웠으며, Excel 및 Google Sheets를 활용한 기본적인 행정 업무도 가능합니다. 해외 거주 학생이나 한국어가 익숙하지 않은 학생에게도 영어로 설명하며 수업을 진행할 수 있습니다.",
+    "intro": "안녕하세요. 런던에 거주 중인 한국인 선생님입니다.\n한국어와 한국 문화를 자연스럽게 이해할 수 있도록 편안한 분위기에서 수업을 진행합니다. 영어로도 설명이 가능하여 한국어를 처음 배우는 학생도 쉽게 따라올 수 있습니다.",
+    "style": "학생의 수준과 목표에 맞춰 맞춤형 수업을 진행합니다.\n기초 문법과 회화뿐만 아니라 실제 한국 문화와 일상 표현을 함께 배우며 자연스럽게 한국어 실력을 키울 수 있도록 지도합니다.",
+    "unavailable": "없습니다.",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-38",
+    "name": "정O희",
+    "location": "영국 / 런던",
+    "subjects": "디자인, 영국미대 파운데이션/BA 그래픽 포트폴리오, 한국디자인 입시(기초디자인), 기초미술, 취미미술, 아동미술",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "런던예술대학교 그래픽디자인커뮤니케이션학과 23학번",
+    "career": "한국 미대입시 미술전임강사 2년",
+    "intro": "안녕하세요, UAL 그래픽디자인 전공 중인 튜터입니다 😄\n미술입시 강사 2년 경력에, 영국,한국 미대를 직접 경험한 튜터입니다.\n디자인·아동미술·취미미술은 물론, 한국 디자인 입시부터 영국 파운데이션·BA 그래픽 포트폴리오 준비까지 단계별로 도와드릴 수 있습니다.",
+    "style": "단순히 잘 그리는 것보다, 왜 이렇게 표현하는지 이해하는 수업을 합니다. 기초 원리부터 탄탄하게 잡아가며, 학생 페이스와 목표에 맞춰 편한 분위기에서 체계적으로 만들어갑니다.",
+    "unavailable": "(영국시간 기준) 화요일, 금요일 (10:00-18:00), 일요일 (12:00-15:00)",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-39",
+    "name": "구O미",
+    "location": "영국/런던",
+    "subjects": "세계사, 동아시아사, 한국 커리큘럼 수학(과외경험o), 한국어(과외경험o), 초중고 영어(과외경험o)",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 센트럴(1~2존, King's cross, Holborn 등)",
+    "edu": "London Business School (Master in Financial Analysis), 성신여자대학교 (경제학,정치외교학 복수전공)",
+    "career": "영어 및 수학: 한국에서 중고등학생 내신 영어/수학 과외, 수능영어 과외 (2년) 경험이 있습니다. 저와 오래 공부했던 한 고등학생은 3등급에서 1등급으로 성적 올랐고 현재 성대 약대 재학중입니다~\n수능 세계사, 동아시아사: 수능에서 모두 1-2등급이었고, 고등학교에서 역사 덕후로 유명했습니다ㅎㅎ\n필요하시면 영국/유럽권 Business School 및 석사 입학 관련 서류/시험(GMAT, GRE, IELTS)/에세이/면접 컨설팅도 기획해볼 수 있습니다!",
+    "intro": "안녕하세요! 영국 런던에 거주중인 구O미라고 합니다. 런던에 온진 2년반 정도 됐고, 서울 및 런던에서 쭉 금융업계에서 일하고 있습니다. 동생이 두명 있었어서 쉽게 설명하는 것에 자신이 있고 굉장히 책임감이 있는 편입니다.",
+    "style": "학생의 현재 상태 및 니즈를 파악하고 그에 맞게 맞춤형으로 커리큘럼 짜드립니다! 대신 숙제는 잘 해와야겠죠~ 그리고 수업시간 돈 낭비하는 느낌 안들게 꽉꽉 채워서 수업해드립니다!",
+    "unavailable": "NA",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-40",
+    "name": "함O윤",
+    "location": "현재 스페인 발렌시아 / 5월부터 영국 런던 거주 예정 / 8월 중순부터 미국 보스턴 거주예정",
+    "subjects": "영어(아이엘츠,듀오링고,오픽 등등 영어자격증 시험 준비 가능) , 음악(보컬,피아노,이론,음대준비)",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "Berklee college of music / professional music / 27 졸업예정\n한국관광대학교 / 관광영어과/ 2023 3월 졸업",
+    "career": "WORK EXPERIENCE\n\nVocal Performer, Hang 2PM 8PM\n• Delivered live vocal performances 2+ days weekly (1hr/set), captivating diners and enhancing restaurant ambiance during peak hours.\nGlobal Marketer, Global Rizing\n• Spearheaded global marketing campaigns targeting US/India/Japan markets through English overseas communication, produced targeted ad videos/posters for NZ/India, recruited international influencers, edited YouTube content, and managed comprehensive company operations.\nFreelance Vocal Coach, Boston\n• Provided personalized one-on-one vocal training sessions, developing customized lesson plans to improve students' pitch accuracy, breathing techniques, and performance confidence.\nEnglish Instructor, Belt English\n• Taught elementary and middle school students, delivering structured grammar and reading lessons while supporting overall language development Full-time Homeroom Teacher, Kanga English\n• Led elementary and middle school classes in grammar, reading, and exam preparation, conducted partial English-immersion and project-based lessons, managed parent consultations, and handled administrative tasks through headquarters systems.\nTranslator Intern, Somang Translations Inc. (Montreal)\n• Translated official Canadian government documents from English to Korean during an international internship, ensuring linguistic accuracy and cultural appropriateness.\nEnglish personal tutor , Jaranda\n• Provided one-on-one English tutoring through Jaranda for over one year\n• Taught elementary and middle school students, focusing on reading, writing, and speaking skills",
+    "intro": "안녕하세요 버클리음대 장학생으로 합격한 선생님입니다! 그동안 쌓아온 다양한 티칭 경험을 통해 학생 한 명 한 명에게 꼭 맞는 방식으로 가르치고 있습니다. 제가 배운 것과 느낀 모든 노하우를 아낌없이 나누며, 학생들이 자신감을 가지고 성장할 수 있도록 함께하겠습니다.",
+    "style": "<영어>\n학생의 눈높이를 맞추고, 영어에 흥미를 가져 자연스럽게 습득할 수 있도록 수업합니다! 또한 맞춤 커리큘럼을 짜서 학생들마다 맞춤수업을 진행하고 해야하는 것이 정해져있다면 그것에 대해 완벽히 이해하고 넘어가 본인의 것으로 만들 수 있도록 수업을 진행합니다. 아이엘츠/Opic/듀오링고 어학시험 또한 목표 점수를 설정하여 맞춤 커리큘럼을 짜서 수업을 진행합니다! 시험유형, 준비방법등 세심하고 꼼꼼하게 티칭하며 시험을 성공적으로 볼 수 있는 팁과 어떤질문에도 자연스럽게 사용할 수 있는 표현들도 알려드립니다!\n<보컬>\n버클리음대 뿐만 아니라 시카고,영국 등 퍼포먼스 만점으로 합격했고, 장학생으로 버클리음대에 입학해 자학하고있습니다. 대회,프로그램,방송사 미팅,공연 등 다양한 경력을 가지고 있어 입시생,취미생 모두 만족할 수 있는 보컬 수업을 제공합니다.\n미국에서 대면 보컬레슨을 진행했고, 현재 그 이외에 나라에 거주하고있는 학생분들은 비대면으로 진행하고 있습니다! 꼼꼼하게 수강생들을 파악해 그에 맞는 수업으로 티칭하겠습니다!",
+    "unavailable": "대체적으로 가능",
+    "tags": [
+      "어학·회화·입시",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-41",
+    "name": "김O영",
+    "location": "런던",
+    "subjects": "기초 미술, 한국 예중 또는 예고 준비, 포트폴리오 제작",
+    "mode": "대면, 비대면",
+    "inperson_area": "Bayswater Station, Queensway Station 근처 제 집이나 방문 과외도 가능합니다. (뉴몰든 가능)",
+    "edu": "IOE, UCL Art Education 25/26, 이화여자대학교 대학원 서양화과 13학번, 이화여자대학교 서양화과 07학번",
+    "career": "예술중학교 입시 강사 경력 10년 (대치동 윤슬 미술학원 부원장, 반포 전원주니어 미술학원 강사). 순수미술 전공으로 유화, 설치 미술, 아크릴, 수채, 목탄 등 대부분의 미술재료를 다룰 줄 알며, 특히 한국의 입시미술을 오래 가르쳤기에 연필소묘나 수채화에 자신있습니다. 예중, 예고 재학생들도 함께 가르쳤던 경험을 바탕으로 다양한 커리큘럼으로 수업가능합니다. (특히, 주재원으로 나와 계신 가족들 중 한국으로 예술중학교나 예술고등학교에 진학 생각이 있는 학생들에게는 제가 안성 맞춤이라 생각합니다. 학생이 한국으로 돌아갈 경우, 한국에 있는 학원으로의 연계도 가능합니다.)",
+    "intro": "안녕하세요. 김O영입니다. 한국에서 순수미술을 전공하고 현재 UCL에서 Art Education을 공부하고 있습니다. 입시 미술 강사로 10년간의 경력을 바탕으로 미술에 대한 폭넓은 이해와 다양한 재료 활용이 가능합니다. 학생의 니즈를 먼저 파악하고 그에 맞춰 수업을 준비하며, ADHD 학생 지도 경험을 바탕으로 미술을 통한 창의력 향상과 집중력 강화에도 도움을 드릴 수 있습니다.",
+    "style": "학생의 성향과 목표에 맞춘 맞춤형 수업을 진행합니다. 시범과 실습을 병행하며, 대화를 통해 아이디어를 시각적으로 풀어낼 수 있도록 돕습니다. 다양한 재료 활용으로 흥미와 집중력을 높입니다.",
+    "unavailable": "금요일",
+    "tags": [
+      "한국 교육과정",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-42",
+    "name": "연O호",
+    "location": "영국 / 런던",
+    "subjects": "GCSE 수학, A-Level 수학, 캐나다 고등학교 수학",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "임페리얼 칼리지 런던 지구과학과 24학번",
+    "career": "고등학교 다시 peer tutoring 통해 수학 튜터링, A-level 수학 과외",
+    "intro": "안녕하세요, 임페리얼 칼리지에 재학중인 연O호입니다. 현재 수학을 과외를 희망하며 제가 가르친 학생중에 많은 학생들이 수학을 70점대에서 90점대로 상승시킨 경험이 다수입니다. 믿고 맡겨주시면 성적 향상 많이 될 것입니다.",
+    "style": "저는 수학을 보통 가르치기 때문에 먼저 개념을 설명한뒤 문제를 풀게 합니다. 문제를 풀게 한 다음 이 학생이 잘 알고 있는지 확인하기 위해 저를 반대로 다시 가르쳐보라고 합니다. 누군가에게 설명을 한다는 것은 개념을 확실히 알고 있지 않는 한 힘들기 때문입니다. 만약에 학생이 저에게 다시 설명할 때 이상한 부분이 있다면 제가 그 부분만 다시 가르칩니다.",
+    "unavailable": "영국시간으로 매일 새벽 12시부터 오후 5시까지는 불가능합니다.",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-43",
+    "name": "최O혜",
+    "location": "런던",
+    "subjects": "미술",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "이화여자대학교 교육대학원 미술교육과",
+    "career": "중고등미술교사 5년경력",
+    "intro": "안녕하세요. 회화과와 미술교육과를 졸업하고 서울에서 중학교와 고등학교에서 미술교사로 5년간 근무했던 최O혜입니다. 아동미술교육자격증과 문화예술교육을 수료하여 아이부터 성인까지 전연령 미술강의가 가능합니다.",
+    "style": "개인맞춤형 그림강의, 창의성개발, 미술역사 강의등",
+    "unavailable": "평일 오전불가",
+    "tags": [
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-44",
+    "name": "박O환",
+    "location": "영국 / 런던",
+    "subjects": "한국 수능 영어/ 내신 영어/ 한국사",
+    "mode": "비대면",
+    "inperson_area": "런던 센트럴 또는 이스트 지역",
+    "edu": "창원대학교 영어영문학과 18학번/ 골드스미스 런던 대학교 미디어 커뮤니케이션 석사",
+    "career": "창원에 위치한 종합 학원에서 영어 담당 강사로 초등 4학년부터 고등 2학년까지 내신 및 모의고사 강의 경력 1년 6개월 / 웅진씽크빅 마산지부에서 영어 담당 교사(full time)으로 6개월 근무",
+    "intro": "안녕하세요, 런던에서 석사학위 취득 후 직장 생활까지 총 2년 6개월 이상 거주 중이며, 한국에서 2년간 초등 고학년 부터 고등 2학년까지 입시와 내신 영어를 담당하여 근무한 경력이 있습니다. 기본기가 없는 학생들도 영어 성적을 올릴 수 있도록 지도하여 단 한번도 성적이 하락한 학생이 없었습니다.",
+    "style": "수업의 비율은 단어 30, 문법 40, 독해 30로 진행됩니다. 필요한 경우 듣기가 추가될 수 있습니다. 단순히 답을 찾는 수업이 아닌, 단어와 문장의 독해력을 키우는 것을 목표로 합니다. 영어를 기계적으로 분석하기 보다 학생들의 수준에 맞춰 꼼꼼히 기초를 다집니다. 기초가 잡힌 학생들을 대상으로는 문법과 영어의 구조, 뉘앙스 등 언어로서의 문해력을 키우는 데에 집중하여 어떠한 영어 글을 읽더라도 맥락을 잡는 법을 찾을 수 있습니다.",
+    "unavailable": "현지시간 기준 : 월-금 평일 오후 2시부터 오전 12시까지 불가합니다.",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-45",
+    "name": "박O희",
+    "location": "영국 / 런던",
+    "subjects": "영어회화, IELTS, 스페인어",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "한국외국어대학교 정치외교학과/스페인어과 15학번, 런던 UCL 교육개발석사(2024-2025)",
+    "career": "저는 다양한 문화권에서 학습과 교육을 경험하며, 학생 개개인의 수준과 목표에 맞는 맞춤형 학습을 중요하게 생각하는 튜터입니다.\n\n1. 스페인어 과외 경험\n초·중급 학습자를 대상으로 스페인어 과외를 진행하며, 문법 암기 중심이 아닌 실제 회화와 상황 중심 학습을 통해 언어에 대한 흥미와 자신감을 높이는 데 집중했습니다. 학습자의 수준에 따라 커리큘럼을 직접 설계하고, 지속적인 피드백을 통해 학습 성과를 관리했습니다.\n2. 초등학생 전과목 과외 경험\n초등학생을 대상으로 국어, 수학, 영어 등 전과목을 지도하며 학습 습관 형성과 자기주도 학습 능력 향상에 중점을 두었습니다. 단순 문제 풀이가 아닌 개념 이해 중심으로 지도하여 전반적인 학업 자신감을 높이는 데 기여했습니다.\n3. 유네스코한국위원회 문화수업 영어 통역 봉사\n서울 중·고등학교에서 진행된 문화 교육 프로그램에서 영어 통역을 담당하며, 다양한 배경의 학생들과 원활하게 소통하는 경험을 쌓았습니다. 이를 통해 학생 눈높이에 맞춘 전달력과 커뮤니케이션 능력을 키웠습니다.\n4. 연세대학교 국제개발연구소 연구원\n교육 및 사회 관련 연구 프로젝트에 참여하여 자료 조사, 분석 및 보고서 작성 등을 수행했습니다. 이 과정에서 논리적으로 내용을 정리하고 전달하는 능력을 기를 수 있었으며, 이는 수업 설명과 커리큘럼 구성에도 활용하고 있습니다.\n5. 멕시코 교환학생\n현지 대학(BUAP)에서 수학하며 스페인어 및 다문화 환경에 대한 이해를 높였고, 다양한 국적의 학생들과 교류하며 글로벌 커뮤니케이션 역량을 강화했습니다.\n6. 스페인 국제기구 인턴\n마드리드 소재의 국제기구(SEGIB)에서 근무하며 다양한 문화적 배경을 가진 사람들과 협업하였고, 전문적인 영어 및 스페인어 커뮤니케이션 능력을 실무적으로 활용했습니다.\n7. 영국 UCL 교육학 석사 과정\n현재 UCL에서 교육학 석사를 이수하며, 학습자 중심 교육, 교육 불평등, 참여형 학습 등 다양한 교육 이론을 공부했습니다. 이러한 이론적 기반을 실제 수업에 적용하여 학생들이 단순히 지식을 습득하는 것을 넘어 스스로 생각하고 성장할 수 있도록 돕고 있습니다.",
+    "intro": "안녕하세요, 영어 및 스페인어의 기초 학습 지도를 진행하는 박O희입니다.\n\n멕시코 교환학생, 스페인 국제기구 인턴, 영국 유학 경험을 바탕으로 실제 상황에서 활용할 수 있는 언어를 중심으로 수업을 진행하고 있습니다.\n초등학생 전과목 과외 및 성인 대상 영어·스페인어 지도 경험이 있으며, 학생의 수준과 목표에 맞춘 맞춤형 수업을 지향합니다.\n\n언어에 대한 흥미를 자연스럽게 키우면서, 기초부터 탄탄하게 다지고 싶은 학생들과 함께하고 싶습니다.",
+    "style": "학생의 수준과 목표에 맞춰 수업 방식을 유연하게 조정하는 것을 중요하게 생각합니다.\n\n영어와 스페인어 모두 단순 암기보다는 실제로 사용할 수 있는 표현 중심으로 수업을 진행하며, 말하기와 이해력을 자연스럽게 키울 수 있도록 돕습니다.\n초등학생의 경우 학습 습관 형성과 흥미 유지를 중요하게 생각하여, 부담 없이 참여할 수 있는 수업 분위기를 만듭니다.\n\n회화, 학교 과제, 시험 대비 등 학생의 목적에 맞춰 수업 내용을 구성하며, 필요 시 영어와 스페인어를 함께 활용한 수업도 가능합니다.",
+    "unavailable": "영국 현지시간 23:00 ~ 9:00",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-46",
+    "name": "김O은",
+    "location": "영국 / 런던",
+    "subjects": "초등, 중등, 고등1학년 (수학1 수학2)",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 1,2존 내",
+    "edu": "부경대학교 전자공학과 18학번",
+    "career": "부산 동래구 사직동 코스터디 수학학원에서 고등학교 2학년 과정까지 5년간 가르친 경력 있습니다.",
+    "intro": "상·중·하위권 학생 모두 가르친 경험이 있으며, 학생별 수준과 성향에 맞는 최적의 수업 방식을 통해 성적 향상을 이끌어낼 수 있습니다.",
+    "style": "개념 설명 이후 개념 이해 및 공식 암기 테스트를 진행하고, 유형별 문제 풀이와 수준에 맞는 실전 공식을 전수합니다. 이후에는 고난도 문제 및 창의적으로 접근한 다양한 새로운 풀이법을 공유 할 예정입니다.",
+    "unavailable": "오후 12시~ 3시",
+    "tags": [
+      "한국 교육과정",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-47",
+    "name": "존O",
+    "location": "영국 런던",
+    "subjects": "GCSE English, A-Level Economics",
+    "mode": "대면, 비대면",
+    "inperson_area": "New Malden, Wimbledon, Kingston",
+    "edu": "91 동국대 영문, 2003 일본 게이오대 MBA",
+    "career": "투자, 컨설팅, 대기업 전략실 30년",
+    "intro": "영어 일본어 좋아 있거나 미티 팅 경력 많습니다. 성인 비지니스영어 티칭 경력도 많습니다.",
+    "style": "실용적인 수업을 합니다",
+    "unavailable": "주일",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-48",
+    "name": "유O",
+    "location": "영국 / 런던",
+    "subjects": "GCSE 수학, 한국 커리큘럼 수학 중 3학년까지 가능, 한국 커리큘럼 고등학교 지구 과학 2까지 수업 가능",
+    "mode": "대면, 비대면",
+    "inperson_area": "영국 Brentford 및 런던 시내 1존이나 1존과 가까운 2존",
+    "edu": "목포여자고등학교 이과 졸업, 목포대학교 영어영문학과 00학번",
+    "career": "목포 서부초등학교 영어교담 4년, PEAK 잉글리쉬 어학원 근무, 목포 남악 이수정 어학원 근무, 영국 런던 수학 GCSE 과외 1년",
+    "intro": "안녕하세요~ 사교육과 공교육에서 열정 있는 선생님으로 아이들을 가르치고 있는 선생님입니다. 아이들의 인생에 선한 영향력을 미치는 선생님이 되는 것이 목표이고 아이들의 성장 과정을 보는 게 제 인생의 보람이고 기쁨입니다.",
+    "style": "학생 한명 한명을 파악하여 아이가 가장 잘 배울 수 있는 방법을 파악하여 학생 각자에 맞는 수업을 진행해가는 것이 제 수업의 특징입니다.",
+    "unavailable": "영국 시각 평일 밤 7시 이후, 주말",
+    "tags": [
+      "한국 교육과정",
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-49",
+    "name": "이O훈",
+    "location": "영국 / 런던",
+    "subjects": "한국 커리큘럼 초중등 영어, 영어 발음 교정, 영어 기초 회화, 전화 영어, IELTS reading/speaking/listening, TOEFL listening/writing, 아트쪽 포트폴리오 과외",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 Zone 1-3",
+    "edu": "University of the Arts London/ L3: International Introduction to the Study of Design, Media and Screen 및 BA Photography 졸업",
+    "career": "기타 과외 플랫폼에서 진행한 초보 영어 및 회화 수업 경력 있습니다. (1년 6개월)",
+    "intro": "안녕하세요! 런던에서 활동 중인 선생님입니다 :)\n\n- 초·중등 영어 (한국 커리큘럼)\n- IELTS 대비 (Reading, Listening, Speaking)\n- TOEFL 대비 (Listening, Writing)\n- 영어 회화 & 발음 교정\n- 전화 영어 / 비대면 수업\n- 아트 포트폴리오 준비\n\nUniversity of the Arts London에서 (L3) Study of Design, Media and Screen 및 (BA) Photography를 전공했고, 영어와 아트를 함께 활용한 수업도 가능합니다.",
+    "style": "딱딱하고 형식적인 수업보다는 학생이 편하게 말할 수 있는 분위기를 중요하게 생각하고, 실전에서 바로 쓸 수 있는 영어를 중심으로 지도합니다!",
+    "unavailable": "수요일과 일요일",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-50",
+    "name": "박O준",
+    "location": "런던",
+    "subjects": "한국어, IELTS 과외, 영국간호사 CBT, OSCE 과외",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 동쪽 거주하고 있어서 인근이면 가능, 대중교통 30분 이내면 가능",
+    "edu": "우송대학교 간호학과 15학번",
+    "career": "한국 간호사 출신, 현재 영국간호사 CBT, OSCE 합격, IELTS overall 8.0 (리스닝 8.5, 리딩 7.5, 스피킹 8.5, 라이팅 6.5)",
+    "intro": "안녕하세요.\n\n저는 대학교에서 간호학을 전공했고, 졸업 후 삼성서울병원에서 중환자실 간호사로 일했습니다. 현재 영국에서 간호사 시험을 모두 합격 후 대기 상태입니다.\n\n수업은 한국어, IELTS 과외, 영국간호사 CBT, OSCE 과외 가능합니다:)",
+    "style": "동기 부여, 편안하고 의사소통 가득한 수업",
+    "unavailable": "오전 6시부터 오전 11시 30분까지는 불가",
+    "tags": [
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-51",
+    "name": "김O훈",
+    "location": "영국/런던",
+    "subjects": "AP Calculus BC",
+    "mode": "대면, 비대면",
+    "inperson_area": "Kensington",
+    "edu": "임페리얼칼리지 런던 전자과 학과 22학번",
+    "career": "과외 2년",
+    "intro": "안녕하세요. AP, SAT math, 영어 회화, 입시 상담 과외 전문 imperial college london(임페리얼 칼리지 런던) EIE 전기컴퓨터공학 전공중인 학생입니다.\n\n제 수업은 제가 직접 개념을 가르치고 문제들은 실제 시험용들로 수업을 진행하게 됩니다(AP Calculus BC, AP Calculus AB, AP Physics C: Mechanics, AP Physics C: Electricity & Magnetism, 전부 다 5점 SAT Math 800, Algebra II, Pre-calculus, and Oxford PAT 과외도 가능합니다!\n\n항상 개념이 중요하다 생각하여 먼저 개념을 같이 확실히 잡고 다양한 문제를 풉니다. 교내 최우수 물리상을 받고 수학 경시대회 우승자로서 노하우를 전수하고 싶습니다.\n\n입시 상담으로는 미국/영국/캐나다 입시 전부 다 컨설팅 가능합니다:)",
+    "style": "정확하고 빠르게 실력 키울 수 있게 AP 시험이나 성적 도와드립니다.",
+    "unavailable": "평일 불가능",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-52",
+    "name": "박O백",
+    "location": "영국 / 런던",
+    "subjects": "GCSE, A-Level 수학, 화학",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "Queen's Belfast 물리학 박사, Imperial College London 물리학 석사, 서강대학교 화학과 학사",
+    "career": "10년 동안 GCSE, A-Level 학생들을 지도했고 치대 및 다양한 학과 진학을 도왔습니다.",
+    "intro": "영국에서 10년 넘게 다양한 학생들을 지도했습니다. 더 많은 학생들을 돕고 싶습니다.",
+    "style": "기본에 충실하게 개념 이해를 우선하며 시출 문제 분석과 실전 문제 풀이를 통해 성적 향상을 도와드립니다.",
+    "unavailable": "금요일 저녁",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-53",
+    "name": "고O정",
+    "location": "영국 / 런던",
+    "subjects": "한국 커리큘럼 전과목",
+    "mode": "대면, 비대면",
+    "inperson_area": "시급과 교통편에 따라 다를 거 같습니다.",
+    "edu": "연세대학교 스포츠응용산업학과 19학번",
+    "career": "초등부, 중등부, 고등부 수학학원 보조 교사/ 초,중,고 수학과외 경력 합 5년 / 영어학원 보조 교사 경험있음",
+    "intro": "한국 교육 커리큘럼, 공부법과 입시 전략은 따로 있습니다. 자사고, sky 출신 (정시전문,수학전문) 과외 경력 5년차입니다.",
+    "style": "단순한 선생님 역할보단, 멘토역할을 함께하며 아이의 성향에 맞춥니다. 단순한 암기보다 스스로 이해할 수 있도록 질문하고 대답하며 수업합니다.",
+    "unavailable": "미정입니다.",
+    "tags": [
+      "한국 교육과정",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-54",
+    "name": "최O원",
+    "location": "런던",
+    "subjects": "한국어 문법, 한국어 회화, 패션 석사 포트폴리오",
+    "mode": "대면, 비대면",
+    "inperson_area": "E1 0BS 근처 살고있습니다.",
+    "edu": "Royal College of Art Fashion 석사 2025졸업",
+    "career": "1년간 입시 미술학원 강사로 근무하며 기초 드로잉, 디자인, 포트폴리오 수업을 진행한 경험이 있습니다. 이후 패션 및 디자인 분야에서 다양한 프로젝트와 실무 경험을 쌓아왔으며, 현재는 영국 패션 브랜드에서 근무하고 있습니다. 패션 디자인과 비주얼 표현에 대한 실무적인 감각을 바탕으로 체계적이면서도 유연한 수업을 진행합니다.",
+    "intro": "안녕하세요, 서울에서 26년간 거주하다 석사를 위해 영국으로 와 현재 2년째 생활하고 있는 최O원입니다.",
+    "style": "체계적이지만 학생 개개인에 맞춘 유연한 방식의 수업을 진행합니다.",
+    "unavailable": "주말만 가능합니다",
+    "tags": [
+      "어학·회화·입시",
+      "미술·음악·무용",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-55",
+    "name": "홍O민",
+    "location": "영국 / 런던",
+    "subjects": "IB, GCSE",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던 안에있는 곳이면 대면 가능합니다.",
+    "edu": "Imperial College London / Biochemistry / Class of 2027",
+    "career": "고등학교 Y2 재학중에도 Y1 후배들에게 과외를 해주었으며 고등학교 졸업후 압구정에 있는 IB학원에서 조교 알바를 한 경험이 있습니다. 또한 2년간 Y1학생들과 Y2학생들 15명이상 가르쳤습니다. 숙제를 열심히 해오고 설명할때 카메라키고 저화 대화를 하며 수업을 한 학생들은 전부 IB 5점에서 6점 7점으로 올랐으며 1년 동안 4점만 받다가 7점을 받고 졸업한 학생도있었습니다.",
+    "intro": "안녕하세요, 저는 일본 도쿄에서 5년간 국제학교를 다니고 수석 졸업한 학생입니다. IB 총점 43점을 받았고 영어 A와 티오케이에서 각각 1점식 깎였습니다. 합격한 대학교는 에딘버러, 킹스, 유씨엘, 임페리얼 합격하였고 최종적으로 임페리얼 생화학과에 진학하게 되어 지금 현재 재학중입니다.\n\n저는 아래와 같은 과목을 수강하였습니다.\nHL: Biology, Chemistry, Math AA\nSL: English A, Japanese B, Economics\n\n1. IB Math AA HL/SL\nMath AA HL 7, 5년 연속 교내 수학상, 그리고 고득점 paper 1: 102/110, paper 2: 104/110, paper 3: 51/55점을 받은 노하우를 전달해드리겠습니다. 아이비에서 만든 교재로 개념을 가르친후 응용이 완벽해질때까지 제가 모아둔 기출문제들을 풀것입니다. 수업은 학생이 편한 언어로 진행되며 한국어로 수업해도 파이널 시험때는 이해할수있도록 가르칠예정입니다.\n\n2. IB BIO HL/SL\nBIO IA 24/24을 받고 IB 2년동안 한번도 시험에서 7점을 놓치지않은 공부법을 전달해드리겠습니다. Paper 1: 35/40 Paper 2: 63/72 Paper 3: 40/45를 받았습니다. 직접 현재 아이비 선생님 (제 고등학교 선생님) 과 같이 만든 교재와 기출문제를 사용할예정입니다.\n\n3. IB Chem HL/SL\n교내 IB 화학상을 2년 연속 수상하고 Paper 1: 36/40 Paper 2: 81/90 Paper 3: 37/45을 받은 노하우를 전달해드리겠습니다.\n자체 교재와 아이비 텍스트북을 이용하여 개념을 잡은후에 기출문제위주로 수업이 진행될예정입니다.\n\n4. Bio/Chem IA 또는 EE (첨삭/ 주제 정하기)\n주제선정부터 검토 및 첨삭해드립니다.\n\n5. IGCSE\n시험대비 문제풀이 위주로 수업해드립니다.",
+    "style": "첫 수업에 지금까지 공부해왔던것을 점검하고 문제풀이가 문제인지 개념이 문제인지 파악한 후 수업을 합니다. 문제풀이가 문제인경우 제가 직접 풀며 어떻게 문제를 접근해야하는지 알려주고 숙제로 문제풀이가 나갑니다. 개념이 문제인경우 차근차근 개념부터 마무리한뒤 간단한 문제풀이를 수업시간에 하여 개념 확인후 숙제로 문제풀이가 나갑니다.",
+    "unavailable": "현지시간 기준 평일 오전 9시부터 오후 5시는 불가합니다.",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-56",
+    "name": "박O영",
+    "location": "영국 / 런던",
+    "subjects": "한국 커리큘럼 수학, 경제",
+    "mode": "대면, 비대면",
+    "inperson_area": "런던",
+    "edu": "서강대학교 경제학과 17학번",
+    "career": "한국 중학생 ~ 재수생 수학 학원, 과외 경험 다수\n한국 중학생 ~ 고3 영어 과외 경험 다수",
+    "intro": "안녕하세요, 공부를 못하는 학생보다 공부 방법을 모르는 학생이 더 많다고 생각합니다. 저는 단순한 과목 지도뿐 아니라 계획 세우기, 집중력 관리, 복습 방법 등 스스로 공부하는 습관을 만드는 데 도움을 드립니다.",
+    "style": "이해 중심의 강의, 이해 될 때까지 설명해 드립니다!!\n이해 - 연습 - 반복의 과정으로 최상위 실력으로 끌어올려 드립니다!",
+    "unavailable": "없음",
+    "tags": [
+      "한국 교육과정",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-57",
+    "name": "김O은",
+    "location": "영국 / 런던",
+    "subjects": "GCSE (maths, further maths, chemistry, psychology, business), Alevel",
+    "mode": "대면, 비대면",
+    "inperson_area": "New Malden, Wimbledon (South West London)",
+    "edu": "UCL (University College London) BSc Psychology",
+    "career": "학생들 지도한지 3-4년 되어가고 영국에서 직접 저 또한 커리큘럼 과정 밟게되어 특히 수학 부문에 성과를 많이 얻었고 또 지도한 학생들도 영국 탑10 학교 입학 또는 성적 인상등 좋은 피드백 받아왔습니다.",
+    "intro": "책임감과 공감능력을 강점으로 학생들 목표까지 같이 달성할수 있는 지도를 지향해온 튜터입니다. 학생의 공부뿐만 아닌 학생으로써의 고민과 진로의 걱정까지 같이 케어해주고 멘토해줄수 있는 튜터를 찾으신다면 학부모님 학생 두분의 니즈를 어씨할수 있는 다림목 역할을 잘 수행해내겠습니다. 믿고 찾아주시면 감사하겠습니다.",
+    "style": "수업스타일은 학생에 배움 스타일에 따라 변형 되지만 기본적인 프레임은 1. Recap test 2. Content cover 3. Recall test 4. Feedback 으로 진행됩니다.",
+    "unavailable": "일요일 대체로 불가능 (유일히 가능한 시간 오후 2시에서 4시 사이)\n화요일 저녁 불가능",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-58",
+    "name": "이O준",
+    "location": "한국/서울",
+    "subjects": "생물 gcse, a level, 물리 gcse, a level, 수학 gcse, a level, PS writing",
+    "mode": "비대면",
+    "inperson_area": "",
+    "edu": "갓 Dulwich college 를 졸업하였고 오퍼는 imperial medical bioscience, imperial biological sciences, UCL business and health, St Andrews neuroscience 이고, 케임브리지는 인터뷰 후 떨어졌습니다.",
+    "career": "아직 해 본 적이 없어서 잘 모르겠습니다. 하지만 제가 좀 유별나게 평소에는 성적이 안 좋다가 프레딕션만 훨씬 잘 받는 그런 스타일 이었어서 평소 공부를 잘 안하거나 어려워 하는 친구들을 백번 이해하고 가르칠 수 있습니다. 또한, 전 저의 오퍼들을 단 A*A*AA만의 프레딕션 그레이드로 받았습니다. 즉, 전 ucas ps를 정말 잘 씁니다. 따라서, 타 학생들과 ucas ps 피드백을 주고 받으며 최고의 결과를 낼 수 있다 확신합니다.",
+    "intro": "영국에서 Dulwich College를 졸업하였으며, 현재 오퍼는 imperial college London 2개, UCL, 그리고 St Andrews university에서 받았습니다. 또한 Cambridge 또한 도전해 보며 면접까지 봤기 때문에 해강 대학들의 가장 최근 입시 정보 및 student style preference 그리고 특이 Cambridge의 특이한 지원 방식을 모두 알고 있습니다. 단순 공부만 하는 학생이 아니었고, Dulwich rugby 1st xv, Rowing 2nd viii를 하며 전통적인 공부만 하지는 않고 타 활동 혹은 노는 것을 좋아하는 학생들의 심정을 매우 잘 이해합니다. 그래서 더더욱 마지막 시험 준비에 대한 풍부한 경험으로 해당 학생들의 드라마틱한 성적 향상에 도움을 줄 수 있다 믿습니다. 믿고 맡겨주세요!",
+    "style": "저도 막 13학년을 끝낸 사람으로서 학생과 딱딱한 선생 학생 보다는 친구같은 공부 조언자가 될 수 있습니다. 각 수업에서 필요한 노트나 해당 과목 해당 단원의 필수 암기 사항과 개념들을 학생이 시험까지 남은 기간을 고려해 다르게 가르칠 수 있으며, 각 과목의 공부 시간 분배 등에 가장 효율적인 방법을 조언해 줄 수 있습니다!",
+    "unavailable": "요일 보다는 매일 저녁 12시 부터 다음날 아침 5시는 되도록 피하고 싶습니다, 물론 그때 잡힌다면 몇시인지 보고 flexible하게 바꿀 수 있습니다.",
+    "tags": [
+      "IB·AP·SAT·GCSE·A-Level",
+      "어학·회화·입시",
+      "비대면 가능"
+    ]
+  },
+  {
+    "id": "T-59",
+    "name": "한O윤",
+    "location": "영국 / 런던",
+    "subjects": "한국 중고등 영어, 한국사, 세계사",
+    "mode": "대면, 비대면",
+    "inperson_area": "윔블던~뉴몰든",
+    "edu": "연세대학교 경영학과 12학번 (학부) / King's College London - ESG Management MSc(석사) 2026년 9월 졸업",
+    "career": "영어 과외경력 3년 (4~5등급 --> 2~1등급 상승 5명) / HSBC 서울지점 인턴 (2018. Aug ~ 2019. Aug) / 부산에쿼티파트너스 (사모펀드, 2022. Feb. ~ 2024. Apr.) / 신원 (2024. Nov. ~ 2025. Mar)",
+    "intro": "안녕하세요, 내신과 수능 영어에 최적화된 한O윤입니다. 대학 재학 중 영어 과외를 통해 5명의 고등학생의 영어 등급을 1,2년 사이에 5~4등급에서 2~1등급으로 상승시킨 경험이 있으며 현재 영국 런던의 King's College London에서 석사를 졸업하여 영어에 대한 자신감을 가지고 가르쳐 드리겠습니다. 또한 어렸을 때부터 지속적으로 가져온 역사 과목에 대한 흥미를 수능에서도 전부 1등급으로 실현시켰으며 현재 또한 계속 역사 과목의 트렌드를 놓치지 않고 있음으로서 한국사능력검정 시험 등을 포함하여 내신과 수능까지 책임져 드리겠습니다.",
+    "style": "영어 : 문법과 어휘 암기의 비중이 높습니다. 기계적인 암기보다는 실시간으로 특정 어휘 또는 문법 구조로 작문과 대화를 유도함으로써 빠르게 체득할 수 있도록 유도합니다. 이를 통해 독해로 연결하여 빠르게 이해하고 문제풀이할 수 있도록 돕겠습니다.\n\n역사 과목 : 이 또한 기계적인 암기보다는 스토리 텔링 방식을 통하여 역사적인 사건들의 흐름을 이해하고 자연스럽게 재미를 붙여 꾸준한 의지를 가지고 공부할 수 있도록 지도하겠습니다.",
+    "unavailable": "금요일, 토요일 (런던 시간 기준)",
+    "tags": [
+      "한국 교육과정",
+      "어학·회화·입시",
+      "영국/유럽",
+      "비대면 가능"
+    ]
+  }
+];
+
+  var TEACHERS_BY_ID = {};
+  TEACHERS.forEach(function (t) { TEACHERS_BY_ID[t.id] = t; });
+  var LEGACY_ID_MAP = { '1': 'T-01', '2': 'T-02', '3': 'T-03', '4': 'T-04', '5': 'T-05' };
+  var SELECTED_KEY = 'ktutorly.selected';
+  var APP_PREFIX = 'ktutorly.app.';
+  var PAGE_SIZE = 12;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function normalizeText(v) {
+    return String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function makeSearchText(t) {
+    return normalizeText([
+      t.id, t.name, t.location, t.subjects, t.mode, t.inperson_area,
+      t.edu, t.career, t.intro, t.style, t.unavailable, (t.tags || []).join(' ')
+    ].join(' '));
+  }
+  TEACHERS.forEach(function (t) { t._search = makeSearchText(t); });
+
+  function placeLine(t) {
+    return [t.location, t.mode].filter(Boolean).join(' · ');
+  }
+
+  function compactSubject(t) {
+    return String(t.subjects || '').replace(/\s*\n+\s*/g, ' · ').replace(/\s+/g, ' ').trim();
+  }
+
+  function isFlexibleTime(s) {
+    var n = String(s || '').replace(/\s+/g, '');
+    if (!n) return true;
+    return /^(?:n\/?a|없음\.?|없습니다\.?|조율가능|조율가능합니다\.?|아직조율가능|아직없음|아직은없네요|특별히없습니다\.?|따로없습니다\.?|대체적으로가능|프리한편입니다|아직직장이정해지지않아서미정입니다|미정입니다\.?)$/i.test(n);
+  }
+
+  function timeLine(t) {
+    var raw = String(t.unavailable || '').trim();
+    if (isFlexibleTime(raw)) return { k: '가능 시간', v: '조율 가능' };
+    return { k: '불가 시간', v: raw.replace(/\n+/g, ' · ') };
+  }
+
+  function careerText(t) {
+    var raw = String(t.career || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).join(' · ').trim();
+    if (!raw || !raw.replace(/[\s·\-–—]+/g, '')) return '';
+    return raw;
+  }
+
+  function icon(name, cls) {
+    var wrap = document.createElement('span');
+    wrap.innerHTML = '<svg class="glyph' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#glyph-' + name + '"></use></svg>';
+    return wrap.firstChild;
+  }
+
+  /* ── Top bar shadow ── */
+  var topbar = $('#siteHeader');
+  function onScroll() {
+    if (topbar) topbar.classList.toggle('scrolled', (window.scrollY || 0) > 6);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ── Teacher cards ── */
+  function makeTeacherCard(t) {
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'teacher';
+    card.setAttribute('data-id', t.id);
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.setAttribute('aria-label', t.id + ' ' + t.name + ' 선생님 상세 보기');
+
+    var top = document.createElement('span');
+    top.className = 't-top';
+    var num = document.createElement('span');
+    num.className = 't-num';
+    num.textContent = t.id;
+    var name = document.createElement('span');
+    name.className = 't-name';
+    name.textContent = t.name;
+    top.appendChild(num);
+    top.appendChild(name);
+    top.appendChild(icon('chevron-right', 't-chev'));
+
+    var place = document.createElement('span');
+    place.className = 't-place';
+    place.appendChild(icon('map-pin'));
+    place.appendChild(document.createTextNode(placeLine(t)));
+
+    var subject = document.createElement('span');
+    subject.className = 't-subject';
+    subject.textContent = compactSubject(t);
+
+    var edu = document.createElement('span');
+    edu.className = 't-edu-line';
+    var eduK = document.createElement('span');
+    eduK.className = 'k';
+    eduK.textContent = '학력';
+    var eduV = document.createElement('span');
+    eduV.className = 'v';
+    eduV.textContent = t.edu || '상담 시 안내';
+    edu.appendChild(eduK);
+    edu.appendChild(eduV);
+
+    var careerTxt = careerText(t);
+    var career = document.createElement('span');
+    if (careerTxt) {
+      career.className = 't-career-line';
+      var careerK = document.createElement('span');
+      careerK.className = 'k';
+      careerK.textContent = '경력';
+      var careerV = document.createElement('span');
+      careerV.className = 'v';
+      careerV.textContent = careerTxt;
+      career.appendChild(careerK);
+      career.appendChild(careerV);
+    }
+
+    var tl = timeLine(t);
+    var time = document.createElement('span');
+    time.className = 't-time-line';
+    var timeK = document.createElement('span');
+    timeK.className = 'k';
+    timeK.textContent = tl.k;
+    var timeV = document.createElement('span');
+    timeV.className = 'v';
+    timeV.textContent = tl.v;
+    time.appendChild(timeK);
+    time.appendChild(timeV);
+
+    var tags = document.createElement('span');
+    tags.className = 't-tags';
+    (t.tags || []).forEach(function (tag) {
+      var chip = document.createElement('span');
+      chip.className = 'tag';
+      chip.textContent = tag;
+      tags.appendChild(chip);
+    });
+
+    card.appendChild(top);
+    card.appendChild(place);
+    card.appendChild(subject);
+    card.appendChild(edu);
+    if (careerTxt) card.appendChild(career);
+    card.appendChild(time);
+    card.appendChild(tags);
+    return card;
+  }
+
+  var cardEls = {};
+  var teacherList = $('#teacherList');
+  if (teacherList) {
+    var fragment = document.createDocumentFragment();
+    TEACHERS.forEach(function (t) {
+      var card = makeTeacherCard(t);
+      cardEls[t.id] = card;
+      fragment.appendChild(card);
+    });
+    teacherList.appendChild(fragment);
+    teacherList.addEventListener('click', function (e) {
+      var card = e.target.closest ? e.target.closest('.teacher') : null;
+      if (card) openSheet(card.getAttribute('data-id'));
+    });
+  }
+
+  /* ── Search, filters, and pagination ── */
+  var activeFilter = '전체';
+  var searchQuery = '';
+  var searchQueryRaw = '';
+  var visibleLimit = PAGE_SIZE;
+  var matchedTeachers = [];
+  var teacherCount = $('#teacherCount');
+  var emptyState = $('#teacherEmpty');
+  var loadMoreBtn = $('#loadMoreBtn');
+  var searchInput = $('#teacherSearch');
+  var searchClear = $('#searchClear');
+
+  function matchesTeacher(t) {
+    if (activeFilter !== '전체' && (t.tags || []).indexOf(activeFilter) === -1) return false;
+    if (searchQuery && t._search.indexOf(searchQuery) === -1) return false;
+    return true;
+  }
+
+  function updateTeacherCount() {
+    if (!teacherCount) return;
+    var all = TEACHERS.length;
+    if (activeFilter === '전체' && !searchQuery) {
+      teacherCount.textContent = '등록된 선생님 ' + all + '명 · 카드를 누르면 상세 소개와 가능 시간을 볼 수 있어요.';
+      return;
+    }
+    var parts = [];
+    if (activeFilter !== '전체') parts.push(activeFilter);
+    if (searchQueryRaw) parts.push('“' + searchQueryRaw + '”');
+    teacherCount.textContent = parts.join(' · ') + ' 결과 ' + matchedTeachers.length + '명 (전체 ' + all + '명)';
+  }
+
+  function renderTeachers(resetLimit) {
+    if (resetLimit) visibleLimit = PAGE_SIZE;
+    matchedTeachers = TEACHERS.filter(matchesTeacher);
+    var visible = {};
+    var shown = Math.min(visibleLimit, matchedTeachers.length);
+    for (var i = 0; i < shown; i++) visible[matchedTeachers[i].id] = true;
+    TEACHERS.forEach(function (t) {
+      if (cardEls[t.id]) cardEls[t.id].hidden = !visible[t.id];
+    });
+    if (emptyState) emptyState.hidden = matchedTeachers.length !== 0 || !$('#teacherList');
+    var remaining = matchedTeachers.length - shown;
+    if (loadMoreBtn) {
+      loadMoreBtn.hidden = remaining <= 0;
+      if (remaining > 0) loadMoreBtn.textContent = '선생님 더 보기 (남은 ' + remaining + '명)';
+    }
+    updateTeacherCount();
+  }
+
+  $$('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      activeFilter = chip.getAttribute('data-filter') || '전체';
+      $$('.chip').forEach(function (c) {
+        c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+      });
+      renderTeachers(true);
+    });
+  });
+
+  function onSearchChanged() {
+    searchQueryRaw = searchInput ? searchInput.value.trim() : '';
+    searchQuery = normalizeText(searchQueryRaw);
+    if (searchClear) searchClear.hidden = !searchQueryRaw;
+    renderTeachers(true);
+  }
+  if (searchInput) searchInput.addEventListener('input', onSearchChanged);
+  if (searchClear) {
+    searchClear.addEventListener('click', function () {
+      if (searchInput) {
+        searchInput.value = '';
+        onSearchChanged();
+        searchInput.focus();
+      }
+    });
+  }
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function () {
+      visibleLimit += PAGE_SIZE;
+      renderTeachers(false);
+    });
+  }
+
+  /* ── Scroll lock helpers for the sheet ── */
+  var scrollLockY = 0;
+  function lockScroll() {
+    scrollLockY = window.scrollY || document.documentElement.scrollTop || 0;
+    var b = document.body.style;
+    b.position = 'fixed'; b.top = (-scrollLockY) + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+  }
+  function unlockScroll() {
+    var b = document.body.style;
+    b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = '';
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, scrollLockY);
+    root.style.scrollBehavior = prev;
+  }
+
+  /* ── Teacher detail sheet ── */
+  var sheetWrap = $('#sheetWrap');
+  var sheet = $('.sheet');
+  var sheetTimer = null;
+  var lastFocus = null;
+  var currentTeacherId = null;
+
+  function openSheet(id) {
+    var t = TEACHERS_BY_ID[id];
+    if (!t || !sheetWrap) return;
+    currentTeacherId = id;
+    $('#sheetNum').textContent = t.id;
+    $('#sheetTitle').textContent = t.name;
+    $('#sheetPlace').textContent = placeLine(t);
+    $('#sheetIntro').textContent = t.intro || '자기소개가 준비 중입니다.';
+    $('#sheetSubject').textContent = t.subjects || '상담 시 안내';
+    $('#sheetEdu').textContent = t.edu || '상담 시 안내';
+    $('#sheetCareer').textContent = t.career || '상담 시 안내';
+    $('#sheetStyle').textContent = t.style || '상담 시 안내';
+    $('#sheetTime').textContent = t.unavailable || '조율 가능';
+    var areaRow = $('#sheetAreaRow');
+    if (areaRow) {
+      var hasArea = !!String(t.inperson_area || '').trim();
+      areaRow.hidden = !hasArea;
+      if (hasArea) $('#sheetArea').textContent = t.inperson_area;
+    }
+    var tagsEl = $('#sheetTags');
+    tagsEl.textContent = '';
+    (t.tags || []).forEach(function (tag) {
+      var s = document.createElement('span');
+      s.className = 'tag';
+      s.textContent = tag;
+      tagsEl.appendChild(s);
+    });
+    var body = $('#sheetBody');
+    if (body) body.scrollTop = 0;
+
+    lastFocus = document.activeElement;
+    clearTimeout(sheetTimer);
+    sheetWrap.hidden = false;
+    lockScroll();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { sheetWrap.classList.add('open'); });
+    });
+    setTimeout(function () {
+      var closeBtn = $('#sheetClose');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }, 80);
+  }
+
+  function closeSheet() {
+    if (!sheetWrap || sheetWrap.hidden) return;
+    sheetWrap.classList.remove('open');
+    unlockScroll();
+    clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(function () { sheetWrap.hidden = true; }, 240);
+    if (lastFocus && typeof lastFocus.focus === 'function') {
+      lastFocus.focus({ preventScroll: true });
+    }
+    lastFocus = null;
+  }
+
+  var sheetCloseBtn = $('#sheetClose');
+  if (sheetCloseBtn) sheetCloseBtn.addEventListener('click', closeSheet);
+  var scrimEl = $('#scrim');
+  if (scrimEl) scrimEl.addEventListener('click', closeSheet);
+
+  document.addEventListener('keydown', function (e) {
+    if (sheetWrap && !sheetWrap.hidden) {
+      if (e.key === 'Escape') { closeSheet(); return; }
+      if (e.key === 'Tab' && sheet) {
+        var f = $$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', sheet).filter(function (el) {
+          return !el.disabled && el.offsetParent !== null;
+        });
+        if (f.length) {
+          var first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      }
+    }
+  });
+
+  /* ── Selected teacher ── */
+  function resolveTeacherId(v) {
+    if (LEGACY_ID_MAP[v]) return LEGACY_ID_MAP[v];
+    return (v && TEACHERS_BY_ID[v]) ? v : 'any';
+  }
+  function getSelectedId() {
+    return resolveTeacherId(lsGet(SELECTED_KEY));
+  }
+  function teacherLabel(t) {
+    return t.id + ' ' + t.name;
+  }
+  function renderChosen() {
+    var id = getSelectedId();
+    var nameEl = $('#chosenName'), subEl = $('#chosenSub'), resetBtn = $('#chosenReset');
+    if (!nameEl || !subEl || !resetBtn) return;
+    if (id === 'any') {
+      nameEl.textContent = '추천받기 · 자동 매칭';
+      subEl.textContent = '조건에 맞는 선생님을 Ktutorly가 골라 드려요.';
+      resetBtn.hidden = true;
+    } else {
+      var t = TEACHERS_BY_ID[id];
+      nameEl.textContent = teacherLabel(t);
+      subEl.textContent = placeLine(t);
+      resetBtn.hidden = false;
+    }
+  }
+  var chosenResetBtn = $('#chosenReset');
+  if (chosenResetBtn) {
+    chosenResetBtn.addEventListener('click', function () {
+      lsSet(SELECTED_KEY, 'any');
+      renderChosen();
+    });
+  }
+  var sheetApplyBtn = $('#sheetApply');
+  if (sheetApplyBtn) {
+    sheetApplyBtn.addEventListener('click', function () {
+      if (currentTeacherId && TEACHERS_BY_ID[currentTeacherId]) {
+        lsSet(SELECTED_KEY, currentTeacherId);
+        renderChosen();
+      }
+      closeSheet();
+      var applySection = $('#apply');
+      var applyCard = $('#applyCard');
+      if (applySection) {
+        setTimeout(function () {
+          applySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (applyCard) {
+            applyCard.classList.add('flash');
+            setTimeout(function () { applyCard.classList.remove('flash'); }, 1100);
+          }
+        }, 180);
+      }
+    });
+  }
+
+  /* ── Application form ── */
+  var applyForm = $('#applyCard');
+  var donePanel = $('#donePanel');
+  var modeValue = '비대면';
+
+  function setMode(v) {
+    modeValue = v;
+    $$('#modeSeg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-value') === v ? 'true' : 'false');
+    });
+  }
+  var modeSeg = $('#modeSeg');
+  if (modeSeg) {
+    modeSeg.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button') : null;
+      if (btn) setMode(btn.getAttribute('data-value'));
+    });
+  }
+
+  var requiredFields = [
+    { id: 'fCountry', err: 'eCountry' },
+    { id: 'fGrade', err: 'eGrade' },
+    { id: 'fSubject', err: 'eSubject' },
+    { id: 'fName', err: 'eName' },
+    { id: 'fContact', err: 'eContact' }
+  ];
+
+  requiredFields.forEach(function (f) {
+    var el = document.getElementById(f.id);
+    var err = document.getElementById(f.err);
+    if (!el || !err) return;
+    el.addEventListener('input', function () {
+      if (el.value.trim()) {
+        err.hidden = true;
+        el.removeAttribute('aria-invalid');
+      }
+    });
+  });
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function teacherDisplay(a) {
+    var id = resolveTeacherId(a && a.teacherId);
+    if (id !== 'any') return teacherLabel(TEACHERS_BY_ID[id]);
+    return (a && a.teacherName) || '추천받기 (자동 매칭)';
+  }
+
+  function formatApp(a) {
+    var lines = [];
+    lines.push('[Ktutorly 맞춤 과외 신청]');
+    lines.push('· 선생님: ' + teacherDisplay(a));
+    lines.push('· 거주 국가/시차: ' + a.country);
+    lines.push('· 학년: ' + a.grade);
+    lines.push('· 희망 과목: ' + a.subject);
+    lines.push('· 수업 방식: ' + a.mode);
+    if (a.time) lines.push('· 희망 시간대: ' + a.time);
+    lines.push('· 희망 월 예산: ' + (a.budget || '미정'));
+    lines.push('· 성함: ' + a.name);
+    lines.push('· 연락처: ' + a.contact);
+    if (a.memo) lines.push('· 추가 요청사항: ' + a.memo.replace(/\n+/g, ' / '));
+    return lines.join('\n');
+  }
+
+  function copyText(text, onOk, onFail) {
+    // The app screen refuses the async copy API, so select the text in a temporary field inside this tap and copy it.
+    // When even that is refused, the caller tells the user to long-press the visible text instead.
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = '0';
+    ta.style.opacity = '0';
+    ta.style.fontSize = '16px';
+    document.body.appendChild(ta);
+    var copied = false;
+    try {
+      try { ta.focus({ preventScroll: true }); } catch (e1) { ta.focus(); }
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      copied = document.execCommand('copy');
+    } catch (e2) { copied = false; }
+    document.body.removeChild(ta);
+    if (copied) { if (onOk) onOk(); } else if (onFail) onFail();
+  }
+
+  var labelTimers = {};
+  function labelKey(btn) { return btn.getAttribute('data-key') || btn.id || 'btn'; }
+  function flashLabel(btn, text) {
+    if (!btn) return;
+    if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+    var key = labelKey(btn);
+    if (labelTimers[key]) clearTimeout(labelTimers[key]);
+    btn.textContent = text;
+    labelTimers[key] = setTimeout(function () {
+      btn.textContent = btn.getAttribute('data-label');
+    }, 2200);
+  }
+  function resetLabel(btn, fallbackText) {
+    if (!btn) return;
+    var key = labelKey(btn);
+    if (labelTimers[key]) { clearTimeout(labelTimers[key]); labelTimers[key] = null; }
+    btn.textContent = btn.getAttribute('data-label') || fallbackText;
+  }
+
+  function selectContents(el) {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+    } catch (e) {}
+  }
+
+  var copyStatus = $('#copyStatus');
+  var copyHint = '아래 신청 내용을 길게 눌러 선택해 복사할 수도 있어요.';
+  var copyDoneBtn = $('#copyDone');
+  if (copyDoneBtn) {
+    copyDoneBtn.addEventListener('click', function () {
+      var text = $('#doneText').textContent;
+      if (copyStatus) copyStatus.textContent = copyHint;
+      copyText(text, function () {
+        flashLabel(copyDoneBtn, '복사했어요');
+        if (copyStatus) copyStatus.textContent = '복사했어요. 카카오톡 문의방 열기를 누른 뒤 문의방에 붙여넣어 보내 주세요.';
+      }, function () {
+        if (copyStatus) copyStatus.textContent = '자동 복사가 안 됐어요. 아래 신청 내용을 길게 눌러 전체를 선택한 뒤 복사해 주세요.';
+        selectContents($('#doneText'));
+      });
+    });
+  }
+
+  function showDone(app) {
+    var doneText = $('#doneText');
+    if (doneText) doneText.textContent = formatApp(app);
+    if (applyForm) applyForm.hidden = true;
+    if (donePanel) donePanel.hidden = false;
+    resetLabel(copyDoneBtn, '신청 내용 복사');
+    if (copyStatus) copyStatus.textContent = copyHint;
+    if (donePanel) {
+      try { donePanel.focus({ preventScroll: true }); } catch (e) { donePanel.focus(); }
+      donePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  if (applyForm) {
+    applyForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var firstBad = null;
+      requiredFields.forEach(function (f) {
+        var el = document.getElementById(f.id);
+        var err = document.getElementById(f.err);
+        if (!el || !err) return;
+        var bad = !el.value.trim();
+        err.hidden = !bad;
+        if (bad) {
+          el.setAttribute('aria-invalid', 'true');
+          if (!firstBad) firstBad = el;
+        } else {
+          el.removeAttribute('aria-invalid');
+        }
+      });
+      if (firstBad) {
+        try { firstBad.focus({ preventScroll: true }); } catch (err2) { firstBad.focus(); }
+        firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      var id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      var tId = getSelectedId();
+      var t = tId === 'any' ? null : TEACHERS_BY_ID[tId];
+      var app = {
+        id: id,
+        createdAt: Date.now(),
+        teacherId: tId,
+        teacherName: t ? teacherLabel(t) : '추천받기 (자동 매칭)',
+        country: val('fCountry'),
+        grade: val('fGrade'),
+        subject: val('fSubject'),
+        mode: modeValue,
+        time: val('fTime'),
+        budget: $('#fBudget') ? $('#fBudget').value : '미정',
+        name: val('fName'),
+        contact: val('fContact'),
+        memo: val('fMemo')
+      };
+      lsSet(APP_PREFIX + id, JSON.stringify(app));
+      showDone(app);
+      renderHistory();
+    });
+  }
+
+  var newApplyBtn = $('#newApply');
+  if (newApplyBtn) {
+    newApplyBtn.addEventListener('click', function () {
+      if (donePanel) donePanel.hidden = true;
+      if (applyForm) {
+        applyForm.hidden = false;
+        applyForm.reset();
+        setMode('비대면');
+        requiredFields.forEach(function (f) {
+          var el = document.getElementById(f.id);
+          var err = document.getElementById(f.err);
+          if (err) err.hidden = true;
+          if (el) el.removeAttribute('aria-invalid');
+        });
+        renderChosen();
+        applyForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  /* ── Saved applications ── */
+  function loadApps() {
+    var list = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(APP_PREFIX) === 0) {
+          try {
+            var a = JSON.parse(localStorage.getItem(k));
+            if (a && a.id) list.push(a);
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    list.sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); });
+    return list;
+  }
+
+  function formatDate(ts) {
+    try {
+      return new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+    } catch (e) {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function makeHistoryCard(a) {
+    var article = document.createElement('article');
+    article.className = 'h-card';
+
+    var top = document.createElement('div');
+    top.className = 'h-top';
+    var name = document.createElement('strong');
+    name.textContent = teacherDisplay(a);
+    var time = document.createElement('time');
+    time.textContent = formatDate(a.createdAt);
+    top.appendChild(name);
+    top.appendChild(time);
+
+    var line = document.createElement('p');
+    line.className = 'h-line';
+    line.textContent = [a.name, a.country, a.subject].filter(Boolean).join(' · ');
+
+    var actions = document.createElement('div');
+    actions.className = 'h-actions';
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'mini-btn';
+    copyBtn.setAttribute('data-act', 'copy');
+    copyBtn.setAttribute('data-id', a.id);
+    copyBtn.setAttribute('data-key', 'h-' + a.id);
+    copyBtn.textContent = '내용 복사';
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'mini-btn danger';
+    delBtn.setAttribute('data-act', 'del');
+    delBtn.setAttribute('data-id', a.id);
+    delBtn.textContent = '삭제';
+    actions.appendChild(copyBtn);
+    actions.appendChild(delBtn);
+
+    article.appendChild(top);
+    article.appendChild(line);
+    article.appendChild(actions);
+    return article;
+  }
+
+  function renderHistory() {
+    var listEl = $('#historyList');
+    if (!listEl) return;
+    listEl.textContent = '';
+    var apps = loadApps();
+    if (!apps.length) {
+      var empty = document.createElement('p');
+      empty.className = 'h-empty';
+      empty.textContent = '아직 저장된 신청 내역이 없어요. 위 신청 폼에서 신청을 남기면 이곳에 저장돼요.';
+      listEl.appendChild(empty);
+      return;
+    }
+    apps.forEach(function (a) { listEl.appendChild(makeHistoryCard(a)); });
+  }
+
+  var historyList = $('#historyList');
+  if (historyList) {
+    historyList.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      var id = btn.getAttribute('data-id');
+      if (!id) return;
+
+      if (act === 'copy') {
+        var raw = lsGet(APP_PREFIX + id);
+        if (!raw) return;
+        var app;
+        try { app = JSON.parse(raw); } catch (err) { return; }
+        copyText(formatApp(app), function () {
+          flashLabel(btn, '복사했어요');
+        }, function () {
+          flashLabel(btn, '복사 실패');
+        });
+      } else if (act === 'del') {
+        var actions = btn.closest('.h-actions');
+        if (!actions) return;
+        actions.textContent = '';
+        var ask = document.createElement('span');
+        ask.className = 'h-ask';
+        ask.textContent = '삭제할까요?';
+        var yes = document.createElement('button');
+        yes.type = 'button';
+        yes.className = 'mini-btn danger';
+        yes.setAttribute('data-act', 'del-yes');
+        yes.setAttribute('data-id', id);
+        yes.textContent = '삭제';
+        var no = document.createElement('button');
+        no.type = 'button';
+        no.className = 'mini-btn';
+        no.setAttribute('data-act', 'del-no');
+        no.textContent = '취소';
+        actions.appendChild(ask);
+        actions.appendChild(yes);
+        actions.appendChild(no);
+      } else if (act === 'del-yes') {
+        lsDel(APP_PREFIX + id);
+        renderHistory();
+      } else if (act === 'del-no') {
+        renderHistory();
+      }
+    });
+  }
+
+  /* ── FAQ: one open at a time ── */
+  var faqItems = $$('.faq details');
+  faqItems.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (d.open) {
+        faqItems.forEach(function (o) { if (o !== d && o.open) o.open = false; });
+      }
+    });
+  });
+
+  /* ── Init ── */
+  renderTeachers(true);
+  renderChosen();
+  renderHistory();
+})();
+</script>
+
+</body>
+</html>
